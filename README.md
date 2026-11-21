@@ -63,6 +63,14 @@ python manage.py seed
 python manage.py runserver
 ```
 
+## Testes
+
+```bash
+source .venv/bin/activate
+pytest
+behave
+```
+
 ## Como trabalhar com OpenSpec
 
 ```bash
