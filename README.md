@@ -54,6 +54,15 @@ Leia o arquivo `.feature` correspondente em `tests/e2e/features/`.
 Uma funcionalidade só termina quando os cenários do `.feature` passam e as
 tarefas de `tasks.md` estão concluídas.
 
+## Como rodar
+
+```bash
+source .venv/bin/activate
+python manage.py migrate
+python manage.py seed
+python manage.py runserver
+```
+
 ## Como trabalhar com OpenSpec
 
 ```bash
