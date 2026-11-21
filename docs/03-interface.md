@@ -1,0 +1,135 @@
+# Interface do sistema
+
+Este documento descreve as telas do SAP em linguagem simples. O objetivo é que
+cada tela seja fácil de usar e mostre apenas o que a pessoa pode ver e fazer.
+
+## Regras gerais
+
+- O idioma da interface é o português do Brasil.
+- Cada tela tem uma ação principal bem visível.
+- Antes de salvar, o sistema confere os dados e mostra uma mensagem clara.
+- A pessoa vê apenas as telas e ações permitidas para o seu perfil.
+- Ações do SADI (confirmar registro, devolução, status, histórico e edição) não
+  aparecem para a comunidade acadêmica.
+- Não usar apenas cor para indicar a situação de um item; usar também texto.
+- Toda tela deve funcionar com teclado e leitor de tela.
+
+## Tela de entrada (F01)
+
+**O que mostra:**
+
+- Nome do sistema.
+- Campo de acesso *(a confirmar: e-mail ou matrícula)*.
+- Campo de senha.
+- Botão "Entrar".
+- Espaço para mensagens de erro.
+
+**Mensagens:**
+
+| Situação | Mensagem |
+| --- | --- |
+| Dados de acesso errados | "Dados de acesso inválidos." |
+| Matrícula ou senha inválidos | "Matrícula ou senha inválidos." |
+| Usuário inativo | "Usuário inativo." |
+| Falha ao entrar | "Não foi possível entrar. Tente novamente." |
+
+Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
+
+## Consultar itens (F02)
+
+### Lista de itens
+
+- Mostra foto, descrição, local, data e situação de cada item.
+- Mostra os itens com situação "Disponível".
+- Campo de busca por descrição, local ou situação.
+- Se não houver item, mostrar: "Nenhum item encontrado."
+
+### Detalhe do item
+
+- Mostra foto, descrição, local, data e situação.
+- A situação aparece em texto: "Disponível", "Solicitado" ou "Retirado".
+- A pessoa acompanha a situação do item até a retirada.
+
+## Registrar objeto encontrado (F03)
+
+### Novo registro (comunidade acadêmica e SADI)
+
+- Campo de descrição.
+- Campo de local onde o objeto foi encontrado.
+- Campo de data.
+- Campo para enviar a foto do objeto.
+- Botão "Registrar objeto".
+- Ao salvar, mostrar: "Objeto enviado. Ele aparecerá na lista depois da
+  confirmação do SADI."
+
+**Mensagens:**
+
+| Situação | Mensagem |
+| --- | --- |
+| Campo obrigatório vazio | "Preencha a descrição, o local e a data." |
+| Sem foto | "Adicione uma foto do objeto." |
+
+### Registros pendentes (SADI)
+
+- Lista os registros aguardando confirmação, com foto, descrição, local e data.
+- Botão "Confirmar registro" em cada item.
+- Ao confirmar, mostrar: "Registro confirmado. O item está disponível."
+
+## Registrar devolução (F04)
+
+- Tela do SADI, aberta a partir do detalhe do item.
+- Mostra foto, descrição e situação do item.
+- Campo de matrícula da pessoa responsável pela retirada.
+- Botão "Registrar devolução".
+- Aviso: "A conferência do dono do objeto é feita por você. O sistema não
+  confirma sozinho."
+- A pessoa precisa confirmar antes de registrar.
+- Ao salvar, mostrar: "Devolução registrada com sucesso."
+
+**Mensagens:**
+
+| Situação | Mensagem |
+| --- | --- |
+| Matrícula vazia | "Informe a matrícula da pessoa responsável pela retirada." |
+| Item já retirado | "Este item já foi retirado." |
+
+## Alterar status (F05)
+
+- Tela do SADI, aberta a partir do detalhe do item.
+- Mostra a situação atual do item.
+- Lista as situações possíveis para escolha.
+- Botão "Salvar situação".
+- Ao salvar, mostrar: "Situação atualizada com sucesso."
+
+## Consultar histórico (F06)
+
+- Tela do SADI, aberta a partir de um item retirado.
+- Mostra, para cada retirada, a matrícula do responsável, a data, a hora e as
+  informações relacionadas.
+- A tela é somente para leitura.
+- Se não houver retirada, mostrar: "Nenhuma retirada registrada para este item."
+
+## Editar objeto (F07)
+
+- Tela do SADI, aberta a partir do detalhe do item.
+- Mostra os campos de descrição, local, data e foto já preenchidos.
+- Botão "Salvar alterações".
+- Ao salvar, mostrar: "Objeto atualizado com sucesso."
+- Se algum campo obrigatório ficar vazio, mostrar: "Preencha a descrição, o local
+  e a data."
+
+## Mensagens de permissão
+
+| Situação | Mensagem |
+| --- | --- |
+| Comunidade tentando abrir tela do SADI | "Você não tem permissão para acessar esta tela." |
+| Pessoa sem login tentando abrir uma tela | "Entre no sistema para continuar." |
+
+## Cuidados com acessibilidade
+
+- Todo campo tem um nome visível.
+- O foco do teclado é sempre visível.
+- Mensagens de erro aparecem perto do campo com problema.
+- Botões e fotos têm texto ou nome acessível.
+- Listas e tabelas têm cabeçalhos claros.
+- A pessoa consegue usar o sistema sem depender do mouse.

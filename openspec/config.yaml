@@ -1,0 +1,48 @@
+schema: spec-driven
+
+context: |
+  Idioma: Português (pt-BR).
+  Todos os artefatos devem ser escritos em Português (pt-BR).
+  Mantenha os títulos estruturais do OpenSpec e as palavras SHALL/MUST em inglês.
+
+  Projeto SAP — Sistema de Achados e Perdidos / Gestão de Itens e Pertences (SADI - IFMA Campus Caxias).
+  O sistema apoia o SADI no registro, consulta, acompanhamento, devolução e histórico de objetos encontrados no campus, mantendo a validação e autorização final com os servidores do SADI.
+  Perfis principais: COMUNIDADE e ADMIN_SADI.
+  Fora do escopo inicial: identificação/confirmação automática de dono ou devolução, reconhecimento automático de pessoas/objetos, envio de WhatsApp/SMS/e-mail, transporte físico e integração com outros sistemas do IFMA.
+  Projeto acadêmico de Prática Profissional Integrada; use linguagem simples e didática.
+  Domínio em português; nomes técnicos em inglês.
+  Escopo, funcionalidades (F01–F07) e requisitos (RN01–RN19): conforme Documento de Visão v2.0 e Docs/01-escopo-e-regras.md.
+  Contrato de dados: Docs/database-schema.sql (não alterar sem aprovação).
+  Tecnologias: Docs/02-stack-tecnica-web.md.
+  Telas: Docs/03-interface-web.md.
+  Testes de ponta a ponta: tests/e2e/features/*.feature.
+  Ordem de implementação: F01 → F02 → F03 → F04 → F05 → F06 → F07.
+
+rules:
+  proposal:
+    - Liste as capabilities novas ou modificadas usando caminhos kebab-case em português.
+    - Referencie as funcionalidades (F01–F07), requisitos (RN01–RN19) aplicáveis e o .feature correspondente em tests/e2e/features/.
+    - Mantenha a proposta curta e diga o que está fora de escopo.
+    - Evite detalhes de implementação.
+  specs:
+    - Cada requisito deve citar o ID (RN01–RN19) ou funcionalidade (F01–F07) correspondente e usar SHALL ou MUST.
+    - Cada requisito deve ter ao menos um cenário WHEN/THEN derivado do .feature.
+    - Não inclua nomes de classes, frameworks ou detalhes de implementação nos specs.
+    - Escreva os requisitos em linguagem clara, para quem está aprendendo.
+  design:
+    - Explique as decisões em linguagem simples.
+    - Registre riscos e alternativas sem repetir a proposal.
+    - Não inclua detalhes desnecessários de código.
+  tasks:
+    - Inclua testes unitários, testes de integração e testes de ponta a ponta.
+    - Mantenha as tarefas curtas e fáceis de acompanhar.
+    - Respeite a ordem F01 → F02 → F03 → F04 → F05 → F06 → F07.
+
+operations:
+  apply:
+    guidance:
+      - Rode os testes antes de concluir tarefas de código.
+      - Cite o requisito ou funcionalidade em comentários da lógica de domínio.
+  archive:
+    guidance:
+      - Sincronize openspec/specs/ com os deltas e resuma o que foi entregue.
