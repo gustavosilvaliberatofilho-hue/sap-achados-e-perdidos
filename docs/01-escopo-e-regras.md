@@ -30,7 +30,7 @@ objetos após a retirada.
 | **Comunidade Acadêmica**  | Alunos, docentes e demais pessoas que frequentam o campus.             |
 | **Objeto (Item)**         | Pertence encontrado no campus e registrado no sistema.                 |
 | **Registro**              | Cadastro de um objeto: descrição, local, data e foto.                  |
-| **Situação (Status)**     | Estado do item: `PENDENTE`, `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`.  |
+| **Situação (Status)**     | Estado do item: `PENDENTE_CONFIRMACAO`, `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`.  |
 | **Matrícula**             | Matrícula acadêmica da pessoa responsável pela retirada do item.       |
 | **Retirada (Devolução)**  | Entrega de um item a uma pessoa, registrada pelo SADI.                 |
 | **Histórico**             | Conjunto de retiradas registradas, com os responsáveis e as informações da retirada. |
@@ -49,7 +49,7 @@ Toda implementação deve referenciar a RN em comentário.
 - **RN04** — Um objeto encontrado deve ser registrado com descrição, local, data
   e foto.
 - **RN05** — Um registro feito pela comunidade só passa a constar como
-  `DISPONIVEL` após confirmação do `ADMIN_SADI`; até lá fica `PENDENTE`
+  `DISPONIVEL` após confirmação do `ADMIN_SADI`; até lá fica `PENDENTE_CONFIRMACAO`
   *(a confirmar)*.
 
 ### Consulta
@@ -60,7 +60,7 @@ Toda implementação deve referenciar a RN em comentário.
 
 ### Situação do item
 - **RN09** — A situação de um item só pode ser alterada pelo `ADMIN_SADI`.
-- **RN10** — A situação de um item é sempre uma de: `PENDENTE`, `DISPONIVEL`,
+- **RN10** — A situação de um item é sempre uma de: `PENDENTE_CONFIRMACAO`, `DISPONIVEL`,
   `SOLICITADO` ou `RETIRADO` *(a confirmar)*.
 
 ### Retirada
