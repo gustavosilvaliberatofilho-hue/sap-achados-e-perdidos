@@ -1,24 +1,32 @@
 # Spec Delta
 
 ## Purpose
-Permitir que usuários autenticados consultem, pesquisem e visualizem os detalhes dos objetos encontrados no campus de forma clara e rápida[cite: 9, 10].
+Permitir que pessoas autenticadas consultem, pesquisem e visualizem os detalhes dos objetos encontrados no campus de forma clara e rápida.
 
 ## ADDED Requirements
 
-### Requirement: Listagem e pesquisa de objetos cadastrados (RN02, RN10, RN11)
-The system SHALL permitir consultar os objetos cadastrados e filtrar ou pesquisar por descrição, local encontrado ou situação atual (`DISPONIVEL`, `SOLICITADO`, `RETIRADO`)[cite: 9, 10].
+### Requirement: Consulta de itens disponíveis com autenticação (F02, RN01, RN05, RN06)
+The system SHALL exigir autenticação para acesso à consulta e SHALL exibir na consulta os objetos com situação `DISPONIVEL`, sem incluir itens com situação `PENDENTE_CONFIRMACAO`.
 
-#### Scenario: Listar itens disponíveis
-- **WHEN** um usuário autenticado acessa a página de consulta de itens
-- **THEN** o sistema exibe de forma organizada os objetos disponíveis com descrição, local e data em que foram encontrados[cite: 9, 10]
+#### Scenario: Visualizar lista de itens disponíveis (RN01, RN05, RN06)
+- **WHEN** um usuário autenticado acessa a consulta de achados e perdidos
+- **THEN** ele vê os itens marcados como `DISPONIVEL` com descrição, local e data
 
-#### Scenario: Pesquisar por descrição ou local
-- **WHEN** o usuário informa um termo de busca por descrição ou local
-- **THEN** o sistema retorna apenas os registros compatíveis com o filtro informado[cite: 10]
+### Requirement: Pesquisa e filtro de objetos (F02, RN07, RN10)
+The system SHALL permitir pesquisar objetos por descrição ou local e filtrar pela situação atual do item (`PENDENTE_CONFIRMACAO`, `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`).
 
-### Requirement: Visualização detalhada para identificação (RN03, RN07)
-The system SHALL exibir os detalhes completos de um objeto selecionado, incluindo características, local, data, mídia associada e situação atual[cite: 10].
+#### Scenario: Pesquisar item por descrição ou local (RN07)
+- **WHEN** um usuário autenticado pesquisa pelo termo "Biblioteca"
+- **THEN** o sistema exibe o item "Garrafa térmica azul"
+- **AND** não exibe os itens de outros locais
 
-#### Scenario: Abrir detalhes de um objeto
-- **WHEN** o usuário seleciona um objeto na listagem
-- **THEN** o sistema apresenta suas informações completas e foto/mídia para auxiliar na identificação pelo possível proprietário[cite: 10]
+#### Scenario: Filtrar itens pela situação (RN07, RN10)
+- **WHEN** um usuário autenticado filtra os objetos pela situação "RETIRADO"
+- **THEN** o sistema exibe apenas o item "Carregador USB-C"
+
+### Requirement: Visualização detalhada para identificação (F02, RN08)
+The system SHALL exibir as informações do objeto necessárias para identificação e acompanhamento, incluindo descrição completa, local encontrado, data, foto e situação atual.
+
+#### Scenario: Visualizar detalhes do objeto para identificação (RN08)
+- **WHEN** um usuário autenticado abre os detalhes do item "Garrafa térmica azul"
+- **THEN** ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual
