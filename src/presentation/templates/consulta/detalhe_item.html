@@ -1,0 +1,18 @@
+{% extends "autenticacao/base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4">{{ item.descricao }}</h1>
+    {% if item.foto %}
+      <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid mb-3" style="max-height:300px;">
+    {% endif %}
+    <dl>
+      <dt>Descrição completa</dt><dd>{{ item.descricao }}</dd>
+      <dt>Local encontrado</dt><dd>{{ item.local_nome }}</dd>
+      <dt>Data</dt><dd>{{ item.data_encontrado }}</dd>
+      <dt>Situação atual</dt><dd id="situacao-atual">{{ item.status_atual }}</dd>
+    </dl>
+    <a href="{% url 'consulta_itens' %}" class="btn btn-outline-secondary">Voltar</a>
+  </div>
+</div>
+{% endblock %}

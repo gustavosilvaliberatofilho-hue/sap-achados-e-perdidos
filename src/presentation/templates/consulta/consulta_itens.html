@@ -1,0 +1,45 @@
+{% extends "autenticacao/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Consulta de achados e perdidos</h1>
+  <a href="{% url 'inicio' %}" class="btn btn-outline-secondary btn-sm">Início</a>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2">
+    <div class="col-md-6">
+      <label for="q" class="form-label">Busca por descrição ou local</label>
+      <input id="q" name="q" class="form-control" value="{{ termo }}">
+    </div>
+    <div class="col-md-4">
+      <label for="situacao" class="form-label">Situação</label>
+      <select id="situacao" name="situacao" class="form-select">
+        <option value="">Todas</option>
+        <option value="DISPONIVEL" {% if situacao == "DISPONIVEL" %}selected{% endif %}>DISPONIVEL</option>
+        <option value="SOLICITADO" {% if situacao == "SOLICITADO" %}selected{% endif %}>SOLICITADO</option>
+        <option value="RETIRADO" {% if situacao == "RETIRADO" %}selected{% endif %}>RETIRADO</option>
+        <option value="PENDENTE_CONFIRMACAO" {% if situacao == "PENDENTE_CONFIRMACAO" %}selected{% endif %}>PENDENTE_CONFIRMACAO</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="submit" class="btn btn-primary w-100">Buscar</button>
+    </div>
+  </div>
+</form>
+
+{% if itens %}
+  <div class="list-group">
+    {% for item in itens %}
+      <a href="{% url 'detalhe_item' item.id_objeto %}" class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+          <h2 class="h6 mb-1">{{ item.descricao }}</h2>
+          <small class="status-item">{{ item.status_atual }}</small>
+        </div>
+        <p class="mb-1">Local: {{ item.local_nome }} | Data: {{ item.data_encontrado }}</p>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>Nenhum item encontrado.</p>
+{% endif %}
+{% endblock %}

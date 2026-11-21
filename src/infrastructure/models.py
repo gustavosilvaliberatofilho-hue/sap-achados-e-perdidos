@@ -85,3 +85,74 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     @is_active.setter
     def is_active(self, value: bool) -> None:
         self.ativo = bool(value)
+
+
+class Local(models.Model):
+    id_local = models.AutoField(primary_key=True)
+    nome = models.TextField(unique=True)
+    descricao = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = "local"
+
+    def __str__(self) -> str:
+        return self.nome
+
+
+class Objeto(models.Model):
+    # RN04, RN05, RN10 - ver docs/01-escopo-e-regras.md
+    STATUS_CHOICES = [
+        ("PENDENTE_CONFIRMACAO", "PENDENTE_CONFIRMACAO"),
+        ("DISPONIVEL", "DISPONIVEL"),
+        ("SOLICITADO", "SOLICITADO"),
+        ("RETIRADO", "RETIRADO"),
+    ]
+
+    id_objeto = models.AutoField(primary_key=True)
+    descricao = models.TextField()
+    data_encontrado = models.TextField()
+    observacoes = models.TextField(null=True, blank=True)
+    status_atual = models.TextField(default="PENDENTE_CONFIRMACAO")
+    usuario_cadastro = models.ForeignKey(
+        Usuario,
+        db_column="id_usuario_cadastro",
+        on_delete=models.PROTECT,
+        related_name="objetos_cadastrados",
+    )
+    usuario_validador = models.ForeignKey(
+        Usuario,
+        db_column="id_usuario_validador",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="objetos_validados",
+    )
+    local = models.ForeignKey(Local, db_column="id_local", on_delete=models.PROTECT)
+    criado_em = models.TextField()
+
+    class Meta:
+        db_table = "objeto"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status_atual__in=["PENDENTE_CONFIRMACAO", "DISPONIVEL", "SOLICITADO", "RETIRADO"]),
+                name="objeto_status_valido",
+            ),
+        ]
+
+
+class Midia(models.Model):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    id_midia = models.AutoField(primary_key=True)
+    tipo_midia = models.TextField()
+    caminho_arquivo = models.TextField()
+    data_envio = models.TextField()
+    objeto = models.ForeignKey(Objeto, db_column="id_objeto", on_delete=models.CASCADE, related_name="midias")
+
+    class Meta:
+        db_table = "midia"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(tipo_midia__in=["FOTO", "VIDEO"]),
+                name="midia_tipo_valido",
+            ),
+        ]
