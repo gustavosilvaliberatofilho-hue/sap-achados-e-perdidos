@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
+from django.db.models import Q
 
 
 class Perfil(models.Model):
@@ -9,25 +10,28 @@ class Perfil(models.Model):
 
     class Meta:
         db_table = "perfil"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(nome__in=["COMUNIDADE", "ADMIN_SADI"]),
+                name="perfil_nome_valido",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.nome
 
 
 class UsuarioManager(BaseUserManager):
-    def create_user(self, matricula, email, nome, senha=None, id_perfil=None, perfil=None, ativo=True, **extra_fields):
+    def create_user(self, matricula, email, nome, senha=None, perfil=None, ativo=True, **extra_fields):
         if not matricula:
             raise ValueError("Matrícula obrigatória")
         email = self.normalize_email(email)
-        if perfil is not None:
-            extra_fields["perfil"] = perfil
-        elif id_perfil is not None:
-            extra_fields["id_perfil"] = id_perfil
         usuario = self.model(
             matricula=matricula,
             email=email,
             nome=nome,
             ativo=ativo,
+            perfil=perfil,
             **extra_fields,
         )
         if senha:
@@ -37,10 +41,10 @@ class UsuarioManager(BaseUserManager):
         usuario.save(using=self._db)
         return usuario
 
-    def create_superuser(self, matricula, email, nome, senha=None, id_perfil=None, perfil=None, **extra_fields):
+    def create_superuser(self, matricula, email, nome, senha=None, perfil=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        return self.create_user(matricula, email, nome, senha=senha, id_perfil=id_perfil, perfil=perfil, **extra_fields)
+        return self.create_user(matricula, email, nome, senha=senha, perfil=perfil, **extra_fields)
 
 
 class Usuario(AbstractBaseUser, PermissionsMixin):
@@ -51,12 +55,10 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     email = models.TextField(unique=True)
     password = models.TextField(db_column="senha_hash")
     ativo = models.BooleanField(default=True)
-    id_perfil = models.IntegerField(db_column="id_perfil")
-    perfil = models.ForeignObject(
+    perfil = models.ForeignKey(
         Perfil,
+        db_column="id_perfil",
         on_delete=models.PROTECT,
-        from_fields=["id_perfil"],
-        to_fields=["id_perfil"],
     )
 
     is_staff = models.BooleanField(default=False)
@@ -69,6 +71,12 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         db_table = "usuario"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(ativo__in=[True, False]),
+                name="usuario_ativo_valido",
+            ),
+        ]
 
     @property
     def is_active(self) -> bool:

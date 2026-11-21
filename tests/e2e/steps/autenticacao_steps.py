@@ -13,7 +13,7 @@ def criar_usuario(matricula, senha, perfil_nome, ativo=True, nome="Usuário Test
         email=f"{matricula}@ifma.edu.br",
         nome=nome,
         senha=senha,
-        id_perfil=perfil.id_perfil,
+        perfil=perfil,
         ativo=ativo,
     )
 

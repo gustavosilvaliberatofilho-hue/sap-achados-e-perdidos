@@ -17,7 +17,7 @@ def usuario_comunidade(db, perfis):
         email="comunidade@ifma.edu.br",
         nome="Usuário Comunidade",
         senha="Senha@123",
-        id_perfil=perfis["COMUNIDADE"].id_perfil,
+        perfil=perfis["COMUNIDADE"],
         ativo=True,
     )
 
@@ -29,7 +29,7 @@ def usuario_admin(db, perfis):
         email="admin@ifma.edu.br",
         nome="Servidor SADI",
         senha="Senha@123",
-        id_perfil=perfis["ADMIN_SADI"].id_perfil,
+        perfil=perfis["ADMIN_SADI"],
         ativo=True,
     )
 
@@ -41,6 +41,6 @@ def usuario_inativo(db, perfis):
         email="inativo@ifma.edu.br",
         nome="Usuário Inativo",
         senha="Senha@123",
-        id_perfil=perfis["COMUNIDADE"].id_perfil,
+        perfil=perfis["COMUNIDADE"],
         ativo=False,
     )

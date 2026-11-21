@@ -41,14 +41,14 @@ class Command(BaseCommand):
                     "email": dados["email"],
                     "nome": dados["nome"],
                     "ativo": dados["ativo"],
-                    "id_perfil": perfis[dados["perfil"]].id_perfil,
+                    "perfil": perfis[dados["perfil"]],
                 },
             )
             if not criado:
                 usuario.email = dados["email"]
                 usuario.nome = dados["nome"]
                 usuario.ativo = dados["ativo"]
-                usuario.id_perfil = perfis[dados["perfil"]].id_perfil
+                usuario.perfil = perfis[dados["perfil"]]
             usuario.set_password(dados["senha"])
             usuario.save()
 

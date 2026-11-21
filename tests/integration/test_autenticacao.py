@@ -71,6 +71,6 @@ def test_modelo_usuario_e_perfil_segundo_contrato(perfis):
         email="u@ifma.edu.br",
         nome="U",
         senha="Senha@123",
-        id_perfil=perfis["COMUNIDADE"].id_perfil,
+        perfil=perfis["COMUNIDADE"],
     )
     assert usuario.perfil.nome == "COMUNIDADE"
