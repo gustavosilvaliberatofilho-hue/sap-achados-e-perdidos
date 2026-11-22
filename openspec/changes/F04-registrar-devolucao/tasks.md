@@ -1,6 +1,7 @@
 # Tarefas: F04 — Registrar Devolução
 
-- [ ] **4.1 Testes unitários:** Validar obrigatoriedade da matrícula do retirante, bloqueio para itens já `RETIRADO` e restrição ao perfil `ADMIN_SADI` (`RN05`, `RN09`)[cite: 9, 10].
-- [ ] **4.2 Serviço e tela de devolução:** Implementar fluxo de baixa/devolução pelo SADI com gravação automática no histórico (`F04`, `RN05`, `RN06`, `RN12`)[cite: 9, 10].
-- [ ] **4.3 Testes de integração:** Confirmar transação conjunta nas tabelas `retirada`, `objeto` e `historico_alteracao` no SQLite[cite: 10].
-- [ ] **4.4 Testes ponta a ponta (E2E):** Executar e validar todos os cenários de `tests/e2e/features/F04-registrar-devolucao.feature`[cite: 18, 19].
+- [ ] **4.1 Testes unitários:** Validar matrícula obrigatória e de usuário cadastrado, bloqueio de itens `RETIRADO` e `PENDENTE_CONFIRMACAO` e restrição ao perfil `ADMIN_SADI` (`RN03`, `RN11`, `RN16`); reaproveitar as fixtures de usuário e objeto de F01 a F03.
+- [ ] **4.2 Serviço e tela de devolução:** Acrescentar o botão "Registrar devolução" no detalhe do item, visível só para `ADMIN_SADI`, com o aviso de conferência do dono (`F04`, `RN03`, `RN12`); reaproveitar a tela de detalhe de F02 e os passos de login de F01 a F03.
+- [ ] **4.3 Contrato e transação:** Na mesma operação, criar `solicitacao_retirada` (`id_objeto`, `id_usuario_solicitando`, `id_usuario_analista`, `status_solicitacao = 'CONCLUIDA'`) para o usuário da matrícula, gravar `retirada` (`id_solicitacao`, `id_objeto`, `matricula_retirante`, `id_usuario_sadi`, `data_hora_retirada`) ligada à solicitação, mudar `objeto.status_atual` para `RETIRADO` e registrar em `historico_alteracao` (`RN11`, `RN16`), permitindo apenas itens `DISPONIVEL` ou `SOLICITADO`.
+- [ ] **4.4 Testes de integração:** Confirmar a transação conjunta em `solicitacao_retirada`, `retirada`, `objeto` e `historico_alteracao` no SQLite, reaproveitando a base de dados de teste de F02 e F03.
+- [ ] **4.5 Testes ponta a ponta (E2E):** Executar os seis cenários de `tests/e2e/features/F04-registrar-devolucao.feature`, reaproveitando os passos de login e de criação de objeto/aluno de F01, F02 e F03, sem criar novos passos de login.

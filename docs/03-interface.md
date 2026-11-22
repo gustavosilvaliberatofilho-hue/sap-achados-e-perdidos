@@ -96,7 +96,9 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 | Situação | Mensagem |
 | --- | --- |
 | Matrícula vazia | "Informe a matrícula da pessoa responsável pela retirada." |
+| Matrícula não encontrada | "Matrícula não encontrada." |
 | Item já retirado | "Este item já foi retirado." |
+| Item pendente de confirmação | "Este item ainda não foi confirmado pelo SADI." |
 
 ## Alterar status (F05)
 

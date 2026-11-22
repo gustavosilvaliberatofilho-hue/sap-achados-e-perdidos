@@ -74,7 +74,10 @@ Toda implementação deve referenciar a RN em comentário.
 
 ### Retirada
 - **RN11** — Toda retirada é vinculada à matrícula da pessoa responsável e
-  salva no histórico.
+  salva no histórico. A matrícula informada deve ser de um usuário cadastrado.
+  Ao registrar a devolução, o sistema cria, na mesma operação, uma
+  `solicitacao_retirada` com status `CONCLUIDA` para esse usuário e liga a
+  `retirada` a essa solicitação.
 - **RN12** — O sistema não confirma o dono nem decide a devolução: a conferência
   e a autorização da retirada são decisão do `ADMIN_SADI`.
 

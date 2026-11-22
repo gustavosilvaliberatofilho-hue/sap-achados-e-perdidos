@@ -14,7 +14,7 @@ context: |
   Escopo, funcionalidades (F01–F07) e requisitos (RN01–RN19): conforme Documento de Visão v2.0 e Docs/01-escopo-e-regras.md.
   Contrato de dados: Docs/database-schema.sql (não alterar sem aprovação).
   Tecnologias: Docs/02-stack-tecnica-web.md.
-  Telas: Docs/03-interface-web.md.
+  Telas: Docs/03-interface.md.
   Testes de ponta a ponta: tests/e2e/features/*.feature.
   Ordem de implementação: F01 → F02 → F03 → F04 → F05 → F06 → F07.
 
