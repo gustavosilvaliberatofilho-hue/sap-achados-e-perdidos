@@ -1,21 +1,50 @@
 # Spec Delta
 
 ## Purpose
-Permitir o cadastro sistematizado de objetos encontrados no campus, diferenciando registros feitos pela comunidade daqueles já validados pelo SADI[cite: 9, 10].
+Permitir o cadastro de objetos encontrados com foto obrigatória e manter a confirmação do SADI antes de o item aparecer como disponível (F03, RN04, RN05, RN10).
 
 ## ADDED Requirements
 
-### Requirement: Cadastro de objeto encontrado (RN01, RN09)
-The system SHALL permitir registrar um objeto encontrado contendo descrição obrigatória, local do campus, data em que foi encontrado e mídia (foto/vídeo)[cite: 7, 10].
-
-#### Scenario: Comunidade registra objeto encontrado
-- **WHEN** um usuário com perfil `COMUNIDADE` preenche os dados obrigatórios e salva um objeto encontrado
-- **THEN** o sistema grava o registro com situação inicial `PENDENTE_CONFIRMACAO` aguardando validação do SADI[cite: 9, 10]
-
-#### Scenario: Servidor do SADI registra objeto encontrado
-- **WHEN** um usuário com perfil `ADMIN_SADI` registra um objeto encontrado
-- **THEN** o sistema salva o objeto diretamente com situação `DISPONIVEL` e vincula o servidor como validador[cite: 9, 10]
+### Requirement: Campos obrigatórios do cadastro (F03, RN04, RN10)
+The system SHALL registrar um objeto encontrado com descrição, data em que foi encontrado, local escolhido entre os locais cadastrados na tabela `local` (não digitado livremente) e foto obrigatória. A situação gravada SHALL ser sempre `PENDENTE_CONFIRMACAO`, `DISPONIVEL`, `SOLICITADO` ou `RETIRADO` (RN10).
 
 #### Scenario: Validação de campos obrigatórios
-- **WHEN** o usuário tenta registrar um objeto sem descrição, local ou data
-- **THEN** o sistema bloqueia o salvamento e informa os campos obrigatórios[cite: 10]
+- **WHEN** o usuário tenta registrar um objeto sem descrição ou local
+- **THEN** o sistema bloqueia o salvamento e mostra "Preencha a descrição, o local e a data."
+
+#### Scenario: Registro sem foto
+- **WHEN** o usuário tenta registrar um objeto sem foto
+- **THEN** o sistema bloqueia o salvamento e mostra "Adicione uma foto do objeto."
+
+### Requirement: Contrato de dados do registro (F03, RN04)
+O registro SHALL gravar em `objeto` os campos `descricao`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e SHALL gravar em `midia` uma mídia do tipo `FOTO` com `id_objeto` e `caminho_arquivo`.
+
+#### Scenario: Gravação do objeto e da foto
+- **WHEN** a COMUNIDADE salva um objeto com descrição "Estojo preto com canetas", local cadastrado "Sala 12", data "08/10/2026" e foto "estojo.jpg"
+- **THEN** o sistema grava o objeto com `descricao`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e grava a mídia `FOTO` com `id_objeto` e `caminho_arquivo`
+
+### Requirement: Situação inicial conforme o perfil (F03, RN03, RN05, RN10)
+The system SHALL gravar o registro feito pela COMUNIDADE com `status_atual` `PENDENTE_CONFIRMACAO`, aguardando confirmação do `ADMIN_SADI`. The system SHALL gravar o registro feito pelo `ADMIN_SADI` já como `DISPONIVEL`, com `id_usuario_validador` preenchido com o servidor que registrou. A COMUNIDADE SHALL NOT confirmar registros, pois confirmar registro é ação exclusiva do `ADMIN_SADI` (RN03).
+
+#### Scenario: Comunidade registra objeto encontrado
+- **WHEN** a COMUNIDADE salva um objeto com descrição "Estojo preto com canetas", local cadastrado "Sala 12", data "08/10/2026" e foto "estojo.jpg"
+- **THEN** o sistema grava o objeto com `status_atual` `PENDENTE_CONFIRMACAO` e mostra "Objeto enviado. Ele aparecerá na lista depois da confirmação do SADI."
+
+#### Scenario: Servidor do SADI registra objeto encontrado
+- **WHEN** o `ADMIN_SADI` salva um objeto com descrição "Chaveiro com duas chaves", local cadastrado "Pátio Central", data "08/10/2026" e foto "chave.jpg"
+- **THEN** o sistema grava o objeto com `status_atual` `DISPONIVEL` e `id_usuario_validador` preenchido com o servidor do SADI
+
+### Requirement: Tela de registros pendentes (F03, RN03, RN05)
+The system SHALL exibir a tela "Registros pendentes" apenas para `ADMIN_SADI`, com foto, descrição, local e data de cada registro aguardando confirmação. A COMUNIDADE SHALL NOT acessar essa tela e SHALL receber "Você não tem permissão para acessar esta tela." (RN03).
+
+#### Scenario: Comunidade não confirma registro
+- **WHEN** a COMUNIDADE tenta abrir a tela "Registros pendentes"
+- **THEN** o sistema mostra "Você não tem permissão para acessar esta tela." e nenhum registro é confirmado
+
+### Requirement: Confirmação de registro pendente (F03, RN05, RN10, RN16)
+The system SHALL permitir que o `ADMIN_SADI` use o botão "Confirmar registro" para mudar o `status_atual` do objeto para `DISPONIVEL`, preencher o `id_usuario_validador` e gravar a alteração em `historico_alteracao` com usuário, data, hora e o que mudou (RN16).
+
+#### Scenario: Servidor do SADI confirma um registro pendente
+- **WHEN** o `ADMIN_SADI` abre a tela "Registros pendentes" e confirma o registro pendente com o botão "Confirmar registro"
+- **THEN** o objeto passa a `DISPONIVEL`, o `id_usuario_validador` fica preenchido com o servidor e a mudança fica registrada em `historico_alteracao`
+- **AND** o sistema mostra "Registro confirmado. O item está disponível."
