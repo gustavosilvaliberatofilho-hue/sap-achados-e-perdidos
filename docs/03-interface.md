@@ -40,14 +40,19 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 ### Lista de itens
 
 - Mostra foto, descrição, local, data e situação de cada item.
-- Mostra os itens com situação "Disponível".
-- Campo de busca por descrição, local ou situação.
+- Para a comunidade acadêmica, mostra apenas itens com situação "Disponível", sem filtro de situação.
+- Para o `ADMIN_SADI`, mostra itens com situação "Disponível", "Solicitado" ou "Retirado", com filtro de situação.
+- Itens com situação "Pendente de confirmação" não aparecem na consulta.
+- Campo de busca por descrição ou local para todos os perfis autenticados.
+- Se uma situação for forçada pelo endereço pela comunidade acadêmica, o sistema mantém apenas itens "Disponível".
 - Se não houver item, mostrar: "Nenhum item encontrado."
 
 ### Detalhe do item
 
 - Mostra foto, descrição, local, data e situação.
 - A situação aparece em texto: "Disponível", "Solicitado" ou "Retirado".
+- A pessoa da comunidade acadêmica só acessa detalhe de item "Disponível"; se tentar abrir detalhe de item em outra situação, o sistema mostra "Você não tem permissão para acessar esta tela."
+- O `ADMIN_SADI` pode abrir o detalhe de itens "Disponível", "Solicitado" ou "Retirado".
 - A pessoa acompanha a situação do item até a retirada.
 
 ## Registrar objeto encontrado (F03)

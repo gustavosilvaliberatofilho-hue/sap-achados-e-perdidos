@@ -21,12 +21,34 @@ Funcionalidade: Consultar e pesquisar objetos cadastrados
     Então o sistema exibe o item "Garrafa térmica azul"
     E não exibe os itens de outros locais
 
-  Cenário: Filtrar itens pela situação (R02, R07)
-    Dado que um usuário entrou no sistema
+  Cenário: Filtrar itens pela situação como ADMIN_SADI (R02, R07)
+    Dado que um servidor do SADI entrou no sistema
     Quando ele filtra os objetos pela situação "RETIRADO"
     Então o sistema exibe apenas o item "Carregador USB-C"
 
   Cenário: Visualizar detalhes do objeto para identificação (R03)
     Dado que um usuário entrou no sistema
     Quando ele abre os detalhes do item "Garrafa térmica azul"
+    Então ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual
+
+  Cenário: Comunidade acadêmica não vê item RETIRADO na lista (R02, R07, R10)
+    Dado que um usuário entrou no sistema
+    Quando ele acessa a consulta de achados e perdidos
+    Então ele não vê o item "Carregador USB-C"
+
+  Cenário: Comunidade acadêmica não usa filtro e situação forçada mostra só DISPONIVEL (R02, R07, R10)
+    Dado que um usuário entrou no sistema
+    Quando ele acessa a consulta de achados e perdidos
+    Então ele não vê controle de filtro por situação
+    Quando ele força a situação "RETIRADO" pelo endereço da consulta
+    Então ele vê apenas itens com situação "DISPONIVEL"
+
+  Cenário: Comunidade acadêmica é bloqueada no detalhe de item RETIRADO (R03, R07, R10)
+    Dado que um usuário entrou no sistema
+    Quando ele tenta abrir o detalhe do item "Carregador USB-C"
+    Então o sistema mostra a mensagem "Você não tem permissão para acessar esta tela."
+
+  Cenário: ADMIN_SADI abre detalhe de item RETIRADO (R03, R07, R10)
+    Dado que um servidor do SADI entrou no sistema
+    Quando ele abre os detalhes do item "Carregador USB-C"
     Então ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual

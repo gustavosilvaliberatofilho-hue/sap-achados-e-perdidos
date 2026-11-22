@@ -43,7 +43,9 @@ Toda implementação deve referenciar a RN em comentário.
 - **RN01** — Acesso só mediante autenticação válida.
 - **RN02** — Cada usuário possui um perfil ativo: `COMUNIDADE` ou `ADMIN_SADI`.
 - **RN03** — Confirmar registros, registrar devolução, alterar status, consultar
-  histórico e editar objeto são ações exclusivas do `ADMIN_SADI`.
+  histórico e editar objeto são ações exclusivas do `ADMIN_SADI`. Na consulta de
+  itens, a comunidade acadêmica vê apenas itens `DISPONIVEL`, sem filtro de
+  situação, e não acessa detalhes de itens que não estejam `DISPONIVEL`.
 
 ### Cadastro de objetos
 - **RN04** — Um objeto encontrado deve ser registrado com descrição, local, data
@@ -53,10 +55,17 @@ Toda implementação deve referenciar a RN em comentário.
   *(a confirmar)*.
 
 ### Consulta
-- **RN06** — A consulta de itens exibe os objetos com situação `DISPONIVEL`.
-- **RN07** — A pesquisa de objetos pode usar descrição, local ou situação.
+- **RN06** — A consulta de itens exibe para a comunidade acadêmica apenas
+  objetos com situação `DISPONIVEL`. O `ADMIN_SADI` pode consultar objetos com
+  situação `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`; itens
+  `PENDENTE_CONFIRMACAO` não aparecem na consulta.
+- **RN07** — A pesquisa de objetos pode usar descrição ou local para todos os
+  perfis autenticados. O filtro por situação está disponível apenas para o
+  `ADMIN_SADI`; para a comunidade acadêmica, a consulta considera apenas itens
+  `DISPONIVEL`, mesmo que uma situação seja forçada pelo endereço.
 - **RN08** — O sistema exibe as informações do objeto necessárias para que o
-  possível dono o identifique e acompanhe sua situação até a retirada.
+  possível dono o identifique e acompanhe sua situação até a retirada. O detalhe
+  de item que não esteja `DISPONIVEL` é bloqueado para a comunidade acadêmica.
 
 ### Situação do item
 - **RN09** — A situação de um item só pode ser alterada pelo `ADMIN_SADI`.
