@@ -58,6 +58,7 @@ tarefas de `tasks.md` estão concluídas.
 
 ```bash
 source .venv/bin/activate
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed
 python manage.py runserver

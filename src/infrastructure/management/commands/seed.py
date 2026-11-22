@@ -25,7 +25,9 @@ USUARIOS_SEED = [
 LOCAIS_SEED = [
     {"nome": "Biblioteca", "descricao": "Bloco principal"},
     {"nome": "Sala 04", "descricao": "Bloco de aulas"},
+    {"nome": "Sala 12", "descricao": "Bloco de aulas"},
     {"nome": "Refeitório", "descricao": "Área comum"},
+    {"nome": "Pátio Central", "descricao": "Área comum"},
     {"nome": "Portaria", "descricao": "Entrada do campus"},
 ]
 
@@ -63,13 +65,27 @@ OBJETOS_SEED = [
         "data_encontrado": "2026-10-08",
         "status_atual": "PENDENTE_CONFIRMACAO",
         "local": "Biblioteca",
-        "foto": "/media/mochila.jpg",
+        "foto": "/media/pendente-mochila.jpg",
+    },
+    {
+        "descricao": "Estojo pendente de confirmação",
+        "data_encontrado": "2026-10-09",
+        "status_atual": "PENDENTE_CONFIRMACAO",
+        "local": "Sala 12",
+        "foto": "/media/pendente-estojo.jpg",
+    },
+    {
+        "descricao": "Óculos pendentes de confirmação",
+        "data_encontrado": "2026-10-10",
+        "status_atual": "PENDENTE_CONFIRMACAO",
+        "local": "Pátio Central",
+        "foto": "/media/pendente-oculos.jpg",
     },
 ]
 
 
 class Command(BaseCommand):
-    help = "Cria perfis, usuários, locais e itens de teste para F01/F02."
+    help = "Cria perfis, usuários, locais e itens de teste para F01/F02/F03."
 
     def handle(self, *args, **options):
         perfis = {}
@@ -111,31 +127,28 @@ class Command(BaseCommand):
             locais[dados["nome"]] = local
 
         cadastrante = usuarios["2025101001"]
+        validador = usuarios["1987654"]
         for dados in OBJETOS_SEED:
             # RN04, RN05, RN10 - ver docs/01-escopo-e-regras.md
-            objeto, criado = Objeto.objects.get_or_create(
+            objeto, _ = Objeto.objects.update_or_create(
                 descricao=dados["descricao"],
                 data_encontrado=dados["data_encontrado"],
                 defaults={
                     "status_atual": dados["status_atual"],
                     "local": locais[dados["local"]],
                     "usuario_cadastro": cadastrante,
+                    "usuario_validador": validador if dados["status_atual"] == "DISPONIVEL" else None,
                     "criado_em": f"{dados['data_encontrado']}T00:00:00Z",
                 },
             )
-            if not criado:
-                objeto.status_atual = dados["status_atual"]
-                objeto.local = locais[dados["local"]]
-                objeto.usuario_cadastro = cadastrante
-                if not objeto.criado_em:
-                    objeto.criado_em = f"{dados['data_encontrado']}T00:00:00Z"
-                objeto.save()
 
-            Midia.objects.get_or_create(
+            Midia.objects.update_or_create(
                 objeto=objeto,
                 tipo_midia="FOTO",
-                caminho_arquivo=dados["foto"],
-                defaults={"data_envio": f"{dados['data_encontrado']}T00:00:00Z"},
+                defaults={
+                    "caminho_arquivo": dados["foto"],
+                    "data_envio": f"{dados['data_encontrado']}T00:00:00Z",
+                },
             )
 
         self.stdout.write(self.style.SUCCESS("Seed concluído."))

@@ -1,0 +1,34 @@
+{% extends "autenticacao/base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4 mb-3">Novo registro</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="descricao" class="form-label">Descrição</label>
+        <input id="descricao" name="descricao" class="form-control" value="{{ descricao }}">
+      </div>
+      <div class="mb-3">
+        <label for="id_local" class="form-label">Local</label>
+        <select id="id_local" name="id_local" class="form-select">
+          <option value="">Escolha o local</option>
+          {% for local in locais %}
+            <option value="{{ local.id_local }}" {% if id_local == local.id_local|stringformat:"s" %}selected{% endif %}>{{ local.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="data_encontrado" class="form-label">Data</label>
+        <input id="data_encontrado" name="data_encontrado" type="date" class="form-control" value="{{ data_encontrado }}">
+      </div>
+      <div class="mb-3">
+        <label for="foto" class="form-label">Foto do objeto</label>
+        <input id="foto" name="foto" type="file" accept="image/*" class="form-control">
+      </div>
+      <button type="submit" class="btn btn-primary">Registrar objeto</button>
+      <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Voltar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

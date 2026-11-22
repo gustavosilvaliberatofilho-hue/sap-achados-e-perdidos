@@ -1,4 +1,5 @@
 import os
+import shutil
 import threading
 from wsgiref.simple_server import make_server
 
@@ -36,6 +37,11 @@ def before_scenario(context, scenario):
 def after_scenario(context, scenario):
     if hasattr(context, "page"):
         context.page.close()
+    if hasattr(context, "diretorio_fotos"):
+        shutil.rmtree(context.diretorio_fotos, ignore_errors=True)
+    if hasattr(context, "arquivos_media"):
+        for arquivo in context.arquivos_media:
+            arquivo.unlink(missing_ok=True)
 
 
 def after_all(context):

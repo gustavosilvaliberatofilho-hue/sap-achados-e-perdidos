@@ -156,3 +156,36 @@ class Midia(models.Model):
                 name="midia_tipo_valido",
             ),
         ]
+
+
+class HistoricoAlteracao(models.Model):
+    # RN16 - ver docs/01-escopo-e-regras.md
+    id_historico = models.AutoField(primary_key=True)
+    data_hora = models.TextField()
+    campo_alterado = models.TextField()
+    valor_anterior = models.TextField(null=True, blank=True)
+    valor_novo = models.TextField(null=True, blank=True)
+    usuario = models.ForeignKey(
+        Usuario,
+        db_column="id_usuario",
+        on_delete=models.PROTECT,
+        related_name="alteracoes",
+    )
+    objeto = models.ForeignKey(
+        Objeto,
+        db_column="id_objeto",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="historico_alteracoes",
+    )
+    id_retirada = models.IntegerField(db_column="id_retirada", null=True, blank=True)
+
+    class Meta:
+        db_table = "historico_alteracao"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(objeto__isnull=False) | Q(id_retirada__isnull=False),
+                name="historico_alvo_valido",
+            ),
+        ]
