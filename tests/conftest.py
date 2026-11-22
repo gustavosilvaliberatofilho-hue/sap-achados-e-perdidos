@@ -1,6 +1,6 @@
 import pytest
 
-from src.infrastructure.models import Perfil, Usuario
+from src.infrastructure.models import Local, Midia, Objeto, Perfil, Usuario
 
 
 @pytest.fixture
@@ -44,3 +44,29 @@ def usuario_inativo(db, perfis):
         perfil=perfis["COMUNIDADE"],
         ativo=False,
     )
+
+
+@pytest.fixture
+def local_biblioteca(db):
+    local, _ = Local.objects.get_or_create(nome="Biblioteca")
+    return local
+
+
+@pytest.fixture
+def objeto_devolucao(db, usuario_comunidade, local_biblioteca):
+    # RN04, RN05, RN10 - objeto reaproveitado de F02/F03 para F04
+    objeto = Objeto.objects.create(
+        descricao="Garrafa térmica azul",
+        data_encontrado="2026-10-05",
+        status_atual="DISPONIVEL",
+        local=local_biblioteca,
+        usuario_cadastro=usuario_comunidade,
+        criado_em="2026-10-05T00:00:00Z",
+    )
+    Midia.objects.create(
+        objeto=objeto,
+        tipo_midia="FOTO",
+        caminho_arquivo="/media/garrafa.jpg",
+        data_envio="2026-10-05T00:00:00Z",
+    )
+    return objeto

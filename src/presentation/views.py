@@ -1,8 +1,14 @@
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from src.application.autenticacao import entrar, sair
 from src.application.consulta_itens import buscar_itens, listar_itens, obter_detalhe_item
+from src.application.devolucao import (
+    obter_item_para_devolucao,
+    preparar_devolucao,
+    registrar_devolucao,
+)
 from src.application.registrar_objeto import (
     confirmar_registro,
     listar_registros_pendentes,
@@ -10,6 +16,12 @@ from src.application.registrar_objeto import (
 )
 from src.domain.autenticacao import CredenciaisInvalidas, PermissaoNegada, UsuarioInativo
 from src.domain.consulta_itens import permite_filtro_situacao
+from src.domain.devolucao import (
+    MENSAGEM_AVISO_CONFERENCIA,
+    MENSAGEM_SUCESSO,
+    ErroDevolucao,
+    pode_registrar_devolucao,
+)
 from src.domain.registro_objeto import ErroRegistroObjeto
 from src.infrastructure.models import Local, Objeto
 
@@ -81,7 +93,15 @@ def detalhe_item_view(request, id_objeto):
         # RN03, RN08 - detalhe de item não disponível é bloqueado para a comunidade
         messages.error(request, erro.mensagem)
         return redirect("inicio")
-    return render(request, "consulta/detalhe_item.html", {"item": item})
+    return render(
+        request,
+        "consulta/detalhe_item.html",
+        {
+            "item": item,
+            "perfil": perfil,
+            "mostrar_botao_devolucao": pode_registrar_devolucao(perfil, item["status_atual"]),
+        },
+    )
 
 
 @login_obrigatorio
@@ -152,3 +172,84 @@ def confirmar_registro_view(request, id_objeto):
 def registrar_devolucao_view(request):
     # RN01, RN03 - ver docs/01-escopo-e-regras.md
     return render(request, "autenticacao/area_interna.html", {"titulo": "Registrar devolução"})
+
+
+SESSAO_DEVOLUCAO = "devolucao_pendente"
+
+
+def _item_devolucao_ou_404(id_objeto):
+    try:
+        return obter_item_para_devolucao(id_objeto)
+    except Objeto.DoesNotExist as erro:
+        raise Http404 from erro
+
+
+def _matricula_pendente(request, id_objeto):
+    pendente = request.session.get(SESSAO_DEVOLUCAO)
+    if not pendente or pendente.get("id_objeto") != id_objeto:
+        return ""
+    return pendente.get("matricula", "")
+
+
+@admin_sadi_obrigatorio
+def formulario_devolucao_view(request, id_objeto):
+    # RN01, RN03, RN11, RN12 - tela do SADI, aberta pelo detalhe do item
+    item = _item_devolucao_ou_404(id_objeto)
+    matricula = ""
+    if request.method == "POST":
+        matricula = request.POST.get("matricula", "")
+        try:
+            preparar_devolucao(id_objeto=id_objeto, matricula=matricula)
+        except ErroDevolucao as erro:
+            messages.error(request, erro.mensagem)
+        else:
+            request.session[SESSAO_DEVOLUCAO] = {
+                "id_objeto": id_objeto,
+                "matricula": matricula.strip(),
+            }
+            return redirect("confirmar_devolucao", id_objeto=id_objeto)
+    return render(
+        request,
+        "devolucao/formulario_devolucao.html",
+        {"item": item, "matricula": matricula, "aviso": MENSAGEM_AVISO_CONFERENCIA},
+    )
+
+
+@admin_sadi_obrigatorio
+def confirmar_devolucao_view(request, id_objeto):
+    # RN03, RN11, RN12 - confirmação humana antes de gravar a devolução
+    matricula = _matricula_pendente(request, id_objeto)
+    if not matricula:
+        return redirect("formulario_devolucao", id_objeto=id_objeto)
+    if request.method == "POST":
+        try:
+            registrar_devolucao(
+                id_objeto=id_objeto,
+                matricula=matricula,
+                perfil=request.user.perfil.nome,
+                id_usuario_sadi=request.user.id_usuario,
+            )
+        except ErroDevolucao as erro:
+            request.session.pop(SESSAO_DEVOLUCAO, None)
+            messages.error(request, erro.mensagem)
+            return redirect("formulario_devolucao", id_objeto=id_objeto)
+        request.session.pop(SESSAO_DEVOLUCAO, None)
+        messages.success(request, MENSAGEM_SUCESSO)
+        return redirect("devolucao_concluida", id_objeto=id_objeto)
+    item = _item_devolucao_ou_404(id_objeto)
+    return render(
+        request,
+        "devolucao/confirmar_devolucao.html",
+        {"item": item, "matricula": matricula, "aviso": MENSAGEM_AVISO_CONFERENCIA},
+    )
+
+
+@admin_sadi_obrigatorio
+def devolucao_concluida_view(request, id_objeto):
+    # RN11, RN12, RN16 - confirma a conferência feita pelo servidor do SADI
+    item = _item_devolucao_ou_404(id_objeto)
+    return render(
+        request,
+        "devolucao/devolucao_concluida.html",
+        {"item": item, "aviso": MENSAGEM_AVISO_CONFERENCIA},
+    )

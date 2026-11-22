@@ -8,14 +8,21 @@ Usuario = get_user_model()
 
 def criar_usuario(matricula, senha, perfil_nome, ativo=True, nome="Usuário Teste"):
     perfil, _ = Perfil.objects.get_or_create(nome=perfil_nome)
-    Usuario.objects.create_user(
+    usuario, _ = Usuario.objects.get_or_create(
         matricula=matricula,
-        email=f"{matricula}@ifma.edu.br",
-        nome=nome,
-        senha=senha,
-        perfil=perfil,
-        ativo=ativo,
+        defaults={
+            "email": f"{matricula}@ifma.edu.br",
+            "nome": nome,
+            "ativo": ativo,
+            "perfil": perfil,
+        },
     )
+    usuario.nome = nome
+    usuario.ativo = ativo
+    usuario.perfil = perfil
+    usuario.set_password(senha)
+    usuario.save()
+    return usuario
 
 
 @given('que existe um usuário ativo com matrícula "{matricula}", senha "{senha}" e perfil "{perfil}"')

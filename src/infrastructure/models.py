@@ -158,6 +158,79 @@ class Midia(models.Model):
         ]
 
 
+class SolicitacaoRetirada(models.Model):
+    # RN11 - ver docs/01-escopo-e-regras.md
+    STATUS_CHOICES = [
+        ("PENDENTE", "PENDENTE"),
+        ("APROVADA", "APROVADA"),
+        ("RECUSADA", "RECUSADA"),
+        ("CONCLUIDA", "CONCLUIDA"),
+    ]
+
+    id_solicitacao = models.AutoField(primary_key=True)
+    data_solicitacao = models.TextField()
+    status_solicitacao = models.TextField(default="PENDENTE")
+    observacoes = models.TextField(null=True, blank=True)
+    objeto = models.ForeignKey(
+        Objeto,
+        db_column="id_objeto",
+        on_delete=models.PROTECT,
+        related_name="solicitacoes_retirada",
+    )
+    usuario_solicitando = models.ForeignKey(
+        Usuario,
+        db_column="id_usuario_solicitando",
+        on_delete=models.PROTECT,
+        related_name="solicitacoes_solicitadas",
+    )
+    usuario_analista = models.ForeignKey(
+        Usuario,
+        db_column="id_usuario_analista",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="solicitacoes_analisadas",
+    )
+
+    class Meta:
+        db_table = "solicitacao_retirada"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status_solicitacao__in=["PENDENTE", "APROVADA", "RECUSADA", "CONCLUIDA"]),
+                name="solicitacao_status_valido",
+            ),
+        ]
+
+
+class Retirada(models.Model):
+    # RN11, RN12 - ver docs/01-escopo-e-regras.md
+    id_retirada = models.AutoField(primary_key=True)
+    data_hora_retirada = models.TextField()
+    observacao = models.TextField(null=True, blank=True)
+    solicitacao = models.OneToOneField(
+        SolicitacaoRetirada,
+        db_column="id_solicitacao",
+        on_delete=models.PROTECT,
+        related_name="retirada",
+    )
+    objeto = models.ForeignKey(
+        Objeto,
+        db_column="id_objeto",
+        on_delete=models.PROTECT,
+        related_name="retiradas",
+    )
+    matricula_retirante = models.TextField()
+    usuario_sadi = models.ForeignKey(
+        Usuario,
+        db_column="id_usuario_sadi",
+        on_delete=models.PROTECT,
+        related_name="retiradas_registradas",
+    )
+
+    class Meta:
+        db_table = "retirada"
+
+
 class HistoricoAlteracao(models.Model):
     # RN16 - ver docs/01-escopo-e-regras.md
     id_historico = models.AutoField(primary_key=True)

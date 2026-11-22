@@ -12,6 +12,9 @@
       <dt>Data</dt><dd>{{ item.data_encontrado }}</dd>
       <dt>Situação atual</dt><dd id="situacao-atual">{{ item.status_atual }}</dd>
     </dl>
+    {% if mostrar_botao_devolucao %}
+      <a href="{% url 'formulario_devolucao' item.id_objeto %}" class="btn btn-outline-primary" id="botao-registrar-devolucao">Registrar devolução</a>
+    {% endif %}
     <a href="{% url 'consulta_itens' %}" class="btn btn-outline-secondary">Voltar</a>
   </div>
 </div>

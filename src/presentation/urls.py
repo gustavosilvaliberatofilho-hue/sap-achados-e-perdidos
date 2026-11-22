@@ -16,4 +16,19 @@ urlpatterns = [
         name="confirmar_registro",
     ),
     path("registrar-devolucao/", views.registrar_devolucao_view, name="registrar_devolucao"),
+    path(
+        "itens/<int:id_objeto>/devolucao/",
+        views.formulario_devolucao_view,
+        name="formulario_devolucao",
+    ),
+    path(
+        "itens/<int:id_objeto>/devolucao/confirmar/",
+        views.confirmar_devolucao_view,
+        name="confirmar_devolucao",
+    ),
+    path(
+        "itens/<int:id_objeto>/devolucao/concluida/",
+        views.devolucao_concluida_view,
+        name="devolucao_concluida",
+    ),
 ]

@@ -72,6 +72,7 @@ def step_usuario_entrou(context):
 
 
 @given("que um servidor do SADI entrou no sistema")
+@given("um servidor do SADI entrou no sistema")
 def step_servidor_sadi_entrou(context):
     # RN03, RN07 - acesso com perfil ADMIN_SADI para usar o filtro de situação
     entrar_no_sistema(context, "1987654", "ADMIN_SADI", "Servidor SADI")

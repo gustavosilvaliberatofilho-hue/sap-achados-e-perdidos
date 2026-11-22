@@ -1,0 +1,16 @@
+{% extends "autenticacao/base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4">Confirme a devolução</h1>
+    <p><strong>Item:</strong> {{ item.descricao }}</p>
+    <p><strong>Matrícula da pessoa responsável pela retirada:</strong> {{ matricula }}</p>
+    <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary" id="confirmar-devolucao">Confirmar devolução</button>
+      <a href="{% url 'formulario_devolucao' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

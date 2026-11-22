@@ -20,6 +20,14 @@ USUARIOS_SEED = [
         "perfil": "ADMIN_SADI",
         "ativo": True,
     },
+    {
+        "matricula": "2025101002",
+        "email": "dono.teste@ifma.edu.br",
+        "nome": "Dono de Teste",
+        "senha": "Senha@123",
+        "perfil": "COMUNIDADE",
+        "ativo": True,
+    },
 ]
 
 LOCAIS_SEED = [
@@ -45,6 +53,13 @@ OBJETOS_SEED = [
         "status_atual": "DISPONIVEL",
         "local": "Sala 04",
         "foto": "/media/caderno.jpg",
+    },
+    {
+        "descricao": "Calculadora científica",
+        "data_encontrado": "2026-10-11",
+        "status_atual": "DISPONIVEL",
+        "local": "Biblioteca",
+        "foto": "/media/calculadora.jpg",
     },
     {
         "descricao": "Carregador USB-C",
@@ -85,7 +100,7 @@ OBJETOS_SEED = [
 
 
 class Command(BaseCommand):
-    help = "Cria perfis, usuários, locais e itens de teste para F01/F02/F03."
+    help = "Cria perfis, usuários, locais e itens de teste para F01/F02/F03/F04."
 
     def handle(self, *args, **options):
         perfis = {}
