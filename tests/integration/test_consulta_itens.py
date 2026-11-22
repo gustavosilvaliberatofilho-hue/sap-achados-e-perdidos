@@ -1,18 +1,24 @@
 import pytest
 from django.urls import reverse
 
-from src.infrastructure.models import Local, Midia, Objeto, Perfil, Usuario
+from src.infrastructure.models import Local, Midia, Objeto, Usuario
 
 
 @pytest.fixture
-def dados_consulta(db):
-    perfil_comunidade, _ = Perfil.objects.get_or_create(nome="COMUNIDADE")
-    usuario = Usuario.objects.create_user(
+def dados_consulta_perfis(db, perfis):
+    comunidade = Usuario.objects.create_user(
         matricula="2025101001",
         email="c@ifma.edu.br",
         nome="Comunidade",
         senha="Senha@123",
-        perfil=perfil_comunidade,
+        perfil=perfis["COMUNIDADE"],
+    )
+    admin = Usuario.objects.create_user(
+        matricula="1987654",
+        email="admin@ifma.edu.br",
+        nome="Servidor SADI",
+        senha="Senha@123",
+        perfil=perfis["ADMIN_SADI"],
     )
     biblioteca = Local.objects.create(nome="Biblioteca")
     sala = Local.objects.create(nome="Sala 04")
@@ -25,7 +31,7 @@ def dados_consulta(db):
             data_encontrado=data,
             status_atual=status,
             local=local,
-            usuario_cadastro=usuario,
+            usuario_cadastro=comunidade,
             criado_em=f"{data}T00:00:00Z",
         )
         Midia.objects.create(objeto=obj, tipo_midia="FOTO", caminho_arquivo=foto, data_envio=f"{data}T00:00:00Z")
@@ -33,9 +39,15 @@ def dados_consulta(db):
 
     cria("Garrafa térmica azul", "2026-10-05", "DISPONIVEL", biblioteca, "/media/g.jpg")
     cria("Caderno de Informática", "2026-10-06", "DISPONIVEL", sala, "/media/c.jpg")
+    cria("Chave com chaveiro verde", "2026-10-07", "SOLICITADO", portaria, "/media/ch.jpg")
     cria("Carregador USB-C", "2026-10-01", "RETIRADO", refeitorio, "/media/u.jpg")
     cria("Mochila preta", "2026-10-08", "PENDENTE_CONFIRMACAO", portaria, "/media/m.jpg")
-    return usuario
+    return {"comunidade": comunidade, "admin": admin}
+
+
+@pytest.fixture
+def dados_consulta(dados_consulta_perfis):
+    return dados_consulta_perfis["comunidade"]
 
 
 @pytest.mark.django_db
@@ -47,13 +59,14 @@ def test_consulta_exige_login(client):
 
 @pytest.mark.django_db
 def test_lista_apenas_disponiveis(client, dados_consulta):
-    # RN05, RN06 - ver docs/01-escopo-e-regras.md
+    # RN03, RN06 - ver docs/01-escopo-e-regras.md
     client.force_login(dados_consulta)
     resp = client.get(reverse("consulta_itens"))
     conteudo = resp.content.decode()
     assert "Garrafa térmica azul" in conteudo
     assert "Caderno de Informática" in conteudo
     assert "Carregador USB-C" not in conteudo
+    assert "Chave com chaveiro verde" not in conteudo
     assert "Mochila preta" not in conteudo
 
 
@@ -68,9 +81,9 @@ def test_pesquisa_por_local(client, dados_consulta):
 
 
 @pytest.mark.django_db
-def test_filtro_por_situacao(client, dados_consulta):
-    # RN07, RN10 - ver docs/01-escopo-e-regras.md
-    client.force_login(dados_consulta)
+def test_filtro_por_situacao(client, dados_consulta_perfis):
+    # RN07 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["admin"])
     resp = client.get(reverse("consulta_itens"), {"situacao": "RETIRADO"})
     conteudo = resp.content.decode()
     assert "Carregador USB-C" in conteudo
@@ -89,3 +102,91 @@ def test_detalhe_item(client, dados_consulta):
     assert "2026-10-05" in conteudo
     assert "/media/g.jpg" in conteudo
     assert "DISPONIVEL" in conteudo
+
+
+@pytest.mark.django_db
+def test_comunidade_nao_ve_controle_de_filtro_por_situacao(client, dados_consulta_perfis):
+    # RN03, RN07 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["comunidade"])
+    conteudo = client.get(reverse("consulta_itens")).content.decode()
+    assert 'id="situacao"' not in conteudo
+    assert 'name="situacao"' not in conteudo
+    assert "Busca por descrição ou local" in conteudo
+
+
+@pytest.mark.django_db
+def test_admin_ve_filtro_com_apenas_tres_situacoes(client, dados_consulta_perfis):
+    # RN03, RN06, RN07 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["admin"])
+    conteudo = client.get(reverse("consulta_itens")).content.decode()
+    assert 'id="situacao"' in conteudo
+    for situacao in ("DISPONIVEL", "SOLICITADO", "RETIRADO"):
+        assert f'value="{situacao}"' in conteudo
+    assert 'value="PENDENTE_CONFIRMACAO"' not in conteudo
+
+
+@pytest.mark.django_db
+def test_admin_ve_disponivel_solicitado_e_retirado(client, dados_consulta_perfis):
+    # RN03, RN06 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["admin"])
+    conteudo = client.get(reverse("consulta_itens")).content.decode()
+    assert "Garrafa térmica azul" in conteudo
+    assert "Chave com chaveiro verde" in conteudo
+    assert "Carregador USB-C" in conteudo
+    assert "Mochila preta" not in conteudo
+
+
+@pytest.mark.django_db
+def test_comunidade_ignora_situacao_forcada_pelo_endereco(client, dados_consulta_perfis):
+    # RN03, RN06, RN07 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["comunidade"])
+    conteudo = client.get(reverse("consulta_itens"), {"situacao": "RETIRADO"}).content.decode()
+    assert "Garrafa térmica azul" in conteudo
+    assert "Caderno de Informática" in conteudo
+    assert "Carregador USB-C" not in conteudo
+    assert "RETIRADO" not in conteudo
+
+
+@pytest.mark.django_db
+def test_admin_nao_ve_pendente_mesmo_forcando_pelo_endereco(client, dados_consulta_perfis):
+    # RN06, RN07 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["admin"])
+    conteudo = client.get(reverse("consulta_itens"), {"situacao": "PENDENTE_CONFIRMACAO"}).content.decode()
+    assert "Mochila preta" not in conteudo
+    assert "Nenhum item encontrado." in conteudo
+
+
+@pytest.mark.django_db
+def test_comunidade_e_bloqueada_no_detalhe_de_item_nao_disponivel(client, dados_consulta_perfis):
+    # RN03, RN06, RN08 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["comunidade"])
+    obj = Objeto.objects.get(descricao="Carregador USB-C")
+    resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]), follow=True)
+    conteudo = resp.content.decode()
+    assert "Você não tem permissão para acessar esta tela." in conteudo
+    assert "Descrição completa" not in conteudo
+    assert resp.redirect_chain[0][0] == reverse("inicio")
+
+
+@pytest.mark.django_db
+def test_admin_abre_detalhe_de_item_retirado(client, dados_consulta_perfis):
+    # RN03, RN06, RN08 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis["admin"])
+    obj = Objeto.objects.get(descricao="Carregador USB-C")
+    resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]))
+    conteudo = resp.content.decode()
+    assert "Carregador USB-C" in resp.content.decode()
+    assert "Refeitório" in conteudo
+    assert "/media/u.jpg" in conteudo
+    assert "RETIRADO" in conteudo
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("perfil", ["comunidade", "admin"])
+def test_inicio_tem_botao_consultar_itens_para_ambos_perfis(client, dados_consulta_perfis, perfil):
+    # RN03 - ver docs/01-escopo-e-regras.md
+    client.force_login(dados_consulta_perfis[perfil])
+    conteudo = client.get(reverse("inicio")).content.decode()
+    url_consulta = reverse("consulta_itens")
+    assert "Consultar itens" in conteudo
+    assert f'href="{url_consulta}"' in conteudo

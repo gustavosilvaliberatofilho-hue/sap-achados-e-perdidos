@@ -11,6 +11,7 @@
       <label for="q" class="form-label">Busca por descrição ou local</label>
       <input id="q" name="q" class="form-control" value="{{ termo }}">
     </div>
+    {% if mostrar_filtro_situacao %}
     <div class="col-md-4">
       <label for="situacao" class="form-label">Situação</label>
       <select id="situacao" name="situacao" class="form-select">
@@ -18,9 +19,9 @@
         <option value="DISPONIVEL" {% if situacao == "DISPONIVEL" %}selected{% endif %}>DISPONIVEL</option>
         <option value="SOLICITADO" {% if situacao == "SOLICITADO" %}selected{% endif %}>SOLICITADO</option>
         <option value="RETIRADO" {% if situacao == "RETIRADO" %}selected{% endif %}>RETIRADO</option>
-        <option value="PENDENTE_CONFIRMACAO" {% if situacao == "PENDENTE_CONFIRMACAO" %}selected{% endif %}>PENDENTE_CONFIRMACAO</option>
       </select>
     </div>
+    {% endif %}
     <div class="col-md-2 d-flex align-items-end">
       <button type="submit" class="btn btn-primary w-100">Buscar</button>
     </div>

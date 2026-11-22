@@ -1,4 +1,10 @@
-from src.domain.consulta_itens import CriteriosConsulta, filtrar_itens, listar_itens_disponiveis
+from src.domain.autenticacao import PermissaoNegada
+from src.domain.consulta_itens import (
+    CriteriosConsulta,
+    filtrar_itens,
+    listar_itens_visiveis,
+    pode_acessar_detalhe,
+)
 from src.infrastructure.models import Objeto
 
 
@@ -14,21 +20,27 @@ def _item_dict(objeto):
     }
 
 
-def listar_disponiveis():
-    # RN05, RN06 - ver docs/01-escopo-e-regras.md
-    objetos = Objeto.objects.select_related("local").prefetch_related("midias").all()
-    itens = [_item_dict(o) for o in objetos]
-    return listar_itens_disponiveis(itens)
+def _objetos_consulta():
+    return Objeto.objects.select_related("local").prefetch_related("midias").all()
 
 
-def buscar_itens(termo="", situacao=""):
-    # RN07, RN10 - ver docs/01-escopo-e-regras.md
-    objetos = Objeto.objects.select_related("local").prefetch_related("midias").all()
-    itens = [_item_dict(o) for o in objetos]
-    return filtrar_itens(itens, CriteriosConsulta(termo=termo, situacao=situacao))
+def listar_itens(perfil):
+    # RN03, RN06 - ver docs/01-escopo-e-regras.md
+    itens = [_item_dict(objeto) for objeto in _objetos_consulta()]
+    return listar_itens_visiveis(itens, perfil)
 
 
-def obter_detalhe_item(id_objeto):
-    # RN08 - ver docs/01-escopo-e-regras.md
+def buscar_itens(termo="", situacao="", perfil="COMUNIDADE"):
+    # RN03, RN06, RN07 - ver docs/01-escopo-e-regras.md
+    itens = [_item_dict(objeto) for objeto in _objetos_consulta()]
+    criterios = CriteriosConsulta(termo=termo, situacao=situacao)
+    return filtrar_itens(itens, criterios, perfil)
+
+
+def obter_detalhe_item(id_objeto, perfil):
+    # RN03, RN08 - ver docs/01-escopo-e-regras.md
     objeto = Objeto.objects.select_related("local").prefetch_related("midias").get(id_objeto=id_objeto)
-    return _item_dict(objeto)
+    item = _item_dict(objeto)
+    if not pode_acessar_detalhe(perfil, item["status_atual"]):
+        raise PermissaoNegada()
+    return item

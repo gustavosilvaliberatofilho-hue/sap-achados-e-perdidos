@@ -5,6 +5,7 @@
     <h1 class="h4">Início</h1>
     <p>Você entrou no sistema.</p>
     <p>Perfil: <strong id="perfil-usuario">{{ perfil }}</strong></p>
+    <a href="{% url 'consulta_itens' %}" class="btn btn-primary mb-3">Consultar itens</a>
     <form method="post" action="{% url 'sair' %}">
       {% csrf_token %}
       <button type="submit" class="btn btn-outline-secondary">Sair</button>

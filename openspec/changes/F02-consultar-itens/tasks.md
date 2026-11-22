@@ -5,3 +5,4 @@
 - [x] **2.3 Consultas e interface de busca:** Implementar consulta protegida por login com regras por perfil: COMUNIDADE sem filtro de situação e apenas `DISPONIVEL`; `ADMIN_SADI` com filtro por situação (`DISPONIVEL`, `SOLICITADO`, `RETIRADO`); pesquisa por descrição/local; bloqueio no servidor de situação forçada pelo endereço para COMUNIDADE; detalhe de item não `DISPONIVEL` bloqueado para COMUNIDADE com mensagem de permissão, conforme RN01, RN03, RN05, RN06, RN07, RN08 e RN10.
 - [x] **2.4 Testes de integração:** Verificar consultas, filtros, restrição por perfil, situação forçada por endereço e acesso ao detalhe com dados reais de objetos, locais e mídias.
 - [x] **2.5 Testes de ponta a ponta (E2E):** Executar e validar todos os cenários de `tests/e2e/features/F02-consultar-itens.feature`.
+- [x] **2.6 Acesso pela tela Início:** Adicionar o botão "Consultar itens" para `/consulta/`, disponível para `COMUNIDADE` e `ADMIN_SADI`.
