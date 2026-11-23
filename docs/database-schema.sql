@@ -37,7 +37,7 @@ CREATE TABLE objeto (
     data_encontrado      TEXT NOT NULL, -- Formato ISO: AAAA-MM-DD (RN01)
     observacoes          TEXT,
     status_atual         TEXT NOT NULL DEFAULT 'PENDENTE_CONFIRMACAO'
-                         CHECK (status_atual IN ('PENDENTE_CONFIRMACAO', 'DISPONIVEL', 'SOLICITADO', 'RETIRADO')), -- RN04, RN07
+                         CHECK (status_atual IN ('PENDENTE_CONFIRMACAO', 'DISPONIVEL', 'SOLICITADO', 'RETIRADO', 'RECUSADO')), -- RN04, RN07, RN10
     id_usuario_cadastro  INTEGER NOT NULL REFERENCES usuario(id_usuario),
     id_usuario_validador INTEGER REFERENCES usuario(id_usuario), -- Confirmado pelo SADI (F03, F05)
     id_local             INTEGER NOT NULL REFERENCES local(id_local),

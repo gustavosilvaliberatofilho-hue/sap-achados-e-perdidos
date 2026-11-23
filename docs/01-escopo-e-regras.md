@@ -30,7 +30,7 @@ objetos após a retirada.
 | **Comunidade Acadêmica**  | Alunos, docentes e demais pessoas que frequentam o campus.             |
 | **Objeto (Item)**         | Pertence encontrado no campus e registrado no sistema.                 |
 | **Registro**              | Cadastro de um objeto: descrição, local, data e foto.                  |
-| **Situação (Status)**     | Estado do item: `PENDENTE_CONFIRMACAO`, `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`.  |
+| **Situação (Status)**     | Estado do item: `PENDENTE_CONFIRMACAO`, `DISPONIVEL`, `SOLICITADO`, `RETIRADO` ou `RECUSADO`.  |
 | **Matrícula**             | Matrícula acadêmica da pessoa responsável pela retirada do item.       |
 | **Retirada (Devolução)**  | Entrega de um item a uma pessoa, registrada pelo SADI.                 |
 | **Histórico**             | Conjunto de retiradas registradas, com os responsáveis e as informações da retirada. |
@@ -51,8 +51,11 @@ Toda implementação deve referenciar a RN em comentário.
 - **RN04** — Um objeto encontrado deve ser registrado com descrição, local, data
   e foto.
 - **RN05** — Um registro feito pela comunidade só passa a constar como
-  `DISPONIVEL` após confirmação do `ADMIN_SADI`; até lá fica `PENDENTE_CONFIRMACAO`
-  *(a confirmar)*.
+  `DISPONIVEL` após confirmação do `ADMIN_SADI`; até lá fica `PENDENTE_CONFIRMACAO`.
+  Pela tela de status da F05, o `ADMIN_SADI` pode confirmar o registro
+  (`PENDENTE_CONFIRMACAO` → `DISPONIVEL`) ou recusá-lo
+  (`PENDENTE_CONFIRMACAO` → `RECUSADO`) quando o registro não foi recebido ou é
+  inválido.
 
 ### Consulta
 - **RN06** — A consulta de itens exibe para a comunidade acadêmica apenas
@@ -68,9 +71,37 @@ Toda implementação deve referenciar a RN em comentário.
   de item que não esteja `DISPONIVEL` é bloqueado para a comunidade acadêmica.
 
 ### Situação do item
-- **RN09** — A situação de um item só pode ser alterada pelo `ADMIN_SADI`.
-- **RN10** — A situação de um item é sempre uma de: `PENDENTE_CONFIRMACAO`, `DISPONIVEL`,
-  `SOLICITADO` ou `RETIRADO` *(a confirmar)*.
+- **RN09** — Somente o `ADMIN_SADI` pode alterar a situação pela tela de F05
+  (RN03), e apenas nas transições `PENDENTE_CONFIRMACAO` → `DISPONIVEL` (quando
+  recebe o objeto fisicamente), `PENDENTE_CONFIRMACAO` → `RECUSADO` (quando o
+  registro não foi recebido ou é inválido), `DISPONIVEL` → `SOLICITADO` e
+  `SOLICITADO` → `DISPONIVEL` (desistência ou prazo de 14 dias vencido), sem
+  rotina automática. A confirmação de `PENDENTE_CONFIRMACAO` na F05 reaproveita
+  o serviço de confirmação da F03, sem criar um caminho paralelo: na mesma
+  transação grava `id_usuario_validador`, muda para `DISPONIVEL`, registra em
+  `historico_alteracao` (RN16) e mostra "Registro confirmado. O item está
+  disponível."; a tela "Registros pendentes" da F03 continua existindo. A recusa
+  muda para `RECUSADO`, registra em `historico_alteracao` (RN16) e mostra
+  "Registro recusado." `RETIRADO` e `RECUSADO` nunca mudam por esta tela:
+  `RETIRADO` só a devolução da F04 define; `RECUSADO` é situação final. O
+  servidor recusa qualquer outra transição, inclusive `PENDENTE_CONFIRMACAO` →
+  `SOLICITADO` ou `RETIRADO` e as enviadas à força pelo endereço, com a mensagem
+  "Esta situação não pode ser alterada por esta tela."; a tela oferece só as
+  opções válidas para a situação atual ("Disponível" e "Recusado" em
+  `PENDENTE_CONFIRMACAO`, "Solicitado" em `DISPONIVEL`, "Disponível" em
+  `SOLICITADO`) e não mostra o botão "Alterar situação" em `RETIRADO` ou
+  `RECUSADO`. Cada mudança grava `historico_alteracao` com `campo_alterado`,
+  `valor_anterior`, `valor_novo`, `id_usuario` e `id_objeto` (RN16).
+- **RN10** — A situação de um item é sempre uma de: `PENDENTE_CONFIRMACAO`,
+  `DISPONIVEL`, `SOLICITADO`, `RETIRADO` ou `RECUSADO`, conforme as transições
+  da RN09; `PENDENTE_CONFIRMACAO` passa a `DISPONIVEL` pela confirmação
+  reaproveitada da F03, inclusive quando feita na F05, ou a `RECUSADO` pela recusa
+  na F05. `RECUSADO` é situação final, não muda mais e não aparece na consulta
+  pública. Itens `SOLICITADO` exibem, no detalhe e na lista do SADI, o texto
+  "Solicitado há X dias", com X calculado a partir do último registro de
+  `historico_alteracao` em que `status_atual` passou a `SOLICITADO`. Quando X
+  passa de 14, exibem também "Prazo de 14 dias vencido", nunca apenas cor. A
+  contagem é informativa e não altera a situação automaticamente.
 
 ### Retirada
 - **RN11** — Toda retirada é vinculada à matrícula da pessoa responsável e

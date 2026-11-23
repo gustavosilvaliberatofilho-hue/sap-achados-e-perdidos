@@ -41,7 +41,7 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 - Mostra foto, descrição, local, data e situação de cada item.
 - Para a comunidade acadêmica, mostra apenas itens com situação "Disponível", sem filtro de situação.
-- Para o `ADMIN_SADI`, mostra itens com situação "Disponível", "Solicitado" ou "Retirado", com filtro de situação.
+- Para o `ADMIN_SADI`, mostra itens com situação "Disponível", "Solicitado" ou "Retirado", com filtro de situação. Item "Solicitado" exibe "Solicitado há X dias" e, se X passar de 14, também "Prazo de 14 dias vencido".
 - Itens com situação "Pendente de confirmação" não aparecem na consulta.
 - Campo de busca por descrição ou local para todos os perfis autenticados.
 - Se uma situação for forçada pelo endereço pela comunidade acadêmica, o sistema mantém apenas itens "Disponível".
@@ -51,6 +51,10 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 - Mostra foto, descrição, local, data e situação.
 - A situação aparece em texto: "Disponível", "Solicitado" ou "Retirado".
+  Em item "Solicitado", mostrar também "Solicitado há X dias" e, se X passar
+  de 14, "Prazo de 14 dias vencido", nunca apenas cor. X vem do último registro
+  de histórico em que a situação passou a "Solicitado"; essa contagem não muda a
+  situação sozinha.
 - A pessoa da comunidade acadêmica só acessa detalhe de item "Disponível"; se tentar abrir detalhe de item em outra situação, o sistema mostra "Você não tem permissão para acessar esta tela."
 - O `ADMIN_SADI` pode abrir o detalhe de itens "Disponível", "Solicitado" ou "Retirado".
 - A pessoa acompanha a situação do item até a retirada.
@@ -102,11 +106,22 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ## Alterar status (F05)
 
-- Tela do SADI, aberta a partir do detalhe do item.
+- Tela do SADI, aberta a partir do detalhe do item, com o botão "Alterar situação" visível só para `ADMIN_SADI`.
 - Mostra a situação atual do item.
-- Lista as situações possíveis para escolha.
-- Botão "Salvar situação".
-- Ao salvar, mostrar: "Situação atualizada com sucesso."
+- Em item "Pendente de confirmação", oferece só as opções "Disponível" e "Recusado". "Disponível" usa a confirmação da F03, sem caminho paralelo, gravando o validador, a situação e o histórico na mesma operação; "Recusado" marca o registro como não recebido ou inválido, grava o histórico e não mostra o item na consulta pública. A tela "Registros pendentes" da F03 continua existindo.
+- Em item "Disponível", oferece só a opção "Solicitado".
+- Em item "Solicitado", oferece só a opção "Disponível".
+- Em item "Retirado" ou "Recusado", não mostra o botão "Alterar situação"; "Recusado" é situação final.
+- Ao confirmar item "Pendente de confirmação", mostrar: "Registro confirmado. O item está disponível."
+- Ao recusar item "Pendente de confirmação", mostrar: "Registro recusado."
+- Nas demais transições, ao salvar, mostrar: "Situação atualizada com sucesso."
+
+**Mensagens:**
+
+| Situação | Mensagem |
+| --- | --- |
+| Situação fora das transições permitidas, inclusive enviada à força pelo endereço | "Esta situação não pode ser alterada por esta tela." |
+| Comunidade tentando abrir tela do SADI | "Você não tem permissão para acessar esta tela." |
 
 ## Consultar histórico (F06)
 
