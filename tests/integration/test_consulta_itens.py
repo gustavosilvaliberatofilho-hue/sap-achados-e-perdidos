@@ -1,6 +1,7 @@
 import pytest
 from django.urls import reverse
 
+from src.application.consulta_itens import buscar_itens, listar_itens, obter_detalhe_item
 from src.infrastructure.models import Local, Midia, Objeto, Usuario
 
 
@@ -68,16 +69,39 @@ def test_lista_apenas_disponiveis(client, dados_consulta):
     assert "Carregador USB-C" not in conteudo
     assert "Chave com chaveiro verde" not in conteudo
     assert "Mochila preta" not in conteudo
+    # RN03, RN06, RN07, RN08 - a comunidade não vê o local na lista
+    assert "Local:" not in conteudo
+    assert "Biblioteca" not in conteudo
 
 
 @pytest.mark.django_db
-def test_pesquisa_por_local(client, dados_consulta):
-    # RN07 - ver docs/01-escopo-e-regras.md
-    client.force_login(dados_consulta)
+def test_admin_pesquisa_por_local(client, dados_consulta_perfis):
+    # RN03, RN06, RN07 - somente o ADMIN_SADI pesquisa pelo local
+    client.force_login(dados_consulta_perfis["admin"])
     resp = client.get(reverse("consulta_itens"), {"q": "Biblioteca"})
     conteudo = resp.content.decode()
     assert "Garrafa térmica azul" in conteudo
     assert "Caderno de Informática" not in conteudo
+
+
+@pytest.mark.django_db
+def test_comunidade_nao_pesquisa_por_local(client, dados_consulta):
+    # RN03, RN06, RN07 - um nome de local não encontra o item por esse local
+    client.force_login(dados_consulta)
+    resp = client.get(reverse("consulta_itens"), {"q": "Biblioteca"})
+    conteudo = resp.content.decode()
+    assert "Garrafa térmica azul" not in conteudo
+    assert "Nenhum item encontrado." in conteudo
+
+
+@pytest.mark.django_db
+def test_comunidade_ignora_parametro_de_local_pelo_endereco(client, dados_consulta):
+    # RN03, RN06, RN07 - o servidor ignora qualquer parâmetro de local da URL
+    client.force_login(dados_consulta)
+    conteudo = client.get(reverse("consulta_itens"), {"local": "Biblioteca"}).content.decode()
+    assert "Garrafa térmica azul" in conteudo
+    assert "Caderno de Informática" in conteudo
+    assert "Local:" not in conteudo
 
 
 @pytest.mark.django_db
@@ -98,7 +122,9 @@ def test_detalhe_item(client, dados_consulta):
     resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]))
     conteudo = resp.content.decode()
     assert "Garrafa térmica azul" in conteudo
-    assert "Biblioteca" in conteudo
+    # RN03, RN06, RN08 - o detalhe da comunidade não mostra o local
+    assert "Local encontrado" not in conteudo
+    assert "Biblioteca" not in conteudo
     assert "2026-10-05" in conteudo
     assert "/media/g.jpg" in conteudo
     assert "DISPONIVEL" in conteudo
@@ -111,7 +137,9 @@ def test_comunidade_nao_ve_controle_de_filtro_por_situacao(client, dados_consult
     conteudo = client.get(reverse("consulta_itens")).content.decode()
     assert 'id="situacao"' not in conteudo
     assert 'name="situacao"' not in conteudo
-    assert "Busca por descrição ou local" in conteudo
+    # RN03, RN07 - a comunidade vê somente a busca por descrição
+    assert "Busca por descrição" in conteudo
+    assert "Busca por descrição ou local" not in conteudo
 
 
 @pytest.mark.django_db
@@ -120,6 +148,8 @@ def test_admin_ve_filtro_com_apenas_tres_situacoes(client, dados_consulta_perfis
     client.force_login(dados_consulta_perfis["admin"])
     conteudo = client.get(reverse("consulta_itens")).content.decode()
     assert 'id="situacao"' in conteudo
+    # RN03, RN07 - o ADMIN_SADI continua buscando por descrição ou local
+    assert "Busca por descrição ou local" in conteudo
     for situacao in ("DISPONIVEL", "SOLICITADO", "RETIRADO"):
         assert f'value="{situacao}"' in conteudo
     assert 'value="PENDENTE_CONFIRMACAO"' not in conteudo
@@ -179,6 +209,16 @@ def test_admin_abre_detalhe_de_item_retirado(client, dados_consulta_perfis):
     assert "Refeitório" in conteudo
     assert "/media/u.jpg" in conteudo
     assert "RETIRADO" in conteudo
+
+
+@pytest.mark.django_db
+def test_aplicacao_nao_devolve_local_para_a_comunidade(dados_consulta_perfis):
+    # RN03, RN06, RN07, RN08 - o local não vaza nem para a camada de apresentação
+    assert all("local_nome" not in item for item in listar_itens("COMUNIDADE"))
+    assert all("local_nome" not in item for item in buscar_itens(perfil="COMUNIDADE"))
+    objeto = Objeto.objects.get(descricao="Garrafa térmica azul")
+    assert "local_nome" not in obter_detalhe_item(objeto.id_objeto, "COMUNIDADE")
+    assert obter_detalhe_item(objeto.id_objeto, "ADMIN_SADI")["local_nome"] == "Biblioteca"
 
 
 @pytest.mark.django_db

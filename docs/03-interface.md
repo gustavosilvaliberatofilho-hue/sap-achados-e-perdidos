@@ -39,17 +39,17 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ### Lista de itens
 
-- Mostra foto, descrição, local, data e situação de cada item.
-- Para a comunidade acadêmica, mostra apenas itens com situação "Disponível", sem filtro de situação.
-- Para o `ADMIN_SADI`, mostra itens com situação "Disponível", "Solicitado" ou "Retirado", com filtro de situação. Item "Solicitado" exibe "Solicitado há X dias" e, se X passar de 14, também "Prazo de 14 dias vencido".
+- Mostra foto, descrição, data e situação de cada item; o local aparece somente para o `ADMIN_SADI`.
+- Para a comunidade acadêmica, mostra apenas itens com situação "Disponível", sem filtro de situação e sem "Local:" na lista.
+- Para o `ADMIN_SADI`, mostra itens com situação "Disponível", "Solicitado" ou "Retirado", com filtro de situação e com "Local:" na lista. Item "Solicitado" exibe "Solicitado há X dias" e, se X passar de 14, também "Prazo de 14 dias vencido".
 - Itens com situação "Pendente de confirmação" não aparecem na consulta.
-- Campo de busca por descrição ou local para todos os perfis autenticados.
+- Campo "Busca por descrição" para a comunidade acadêmica; para o `ADMIN_SADI`, busca por descrição ou local. O servidor ignora parâmetro de local enviado pelo endereço pela comunidade acadêmica.
 - Se uma situação for forçada pelo endereço pela comunidade acadêmica, o sistema mantém apenas itens "Disponível".
 - Se não houver item, mostrar: "Nenhum item encontrado."
 
 ### Detalhe do item
 
-- Mostra foto, descrição, local, data e situação.
+- Mostra foto, descrição, data e situação; o local aparece somente para o `ADMIN_SADI`. A comunidade acadêmica não vê "Local:" no detalhe.
 - A situação aparece em texto: "Disponível", "Solicitado" ou "Retirado".
   Em item "Solicitado", mostrar também "Solicitado há X dias" e, se X passar
   de 14, "Prazo de 14 dias vencido", nunca apenas cor. X vem do último registro
@@ -80,9 +80,12 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ### Registros pendentes (SADI)
 
+- A tela é aberta pelo botão "Registros pendentes" da tela Início, navegando pelos botões, sem abrir endereço direto.
 - Lista os registros aguardando confirmação, com foto, descrição, local e data.
-- Botão "Confirmar registro" em cada item.
+- Botões "Confirmar registro" e, ao lado dele, "Recusar registro" em cada item, visíveis somente para `ADMIN_SADI`.
 - Ao confirmar, mostrar: "Registro confirmado. O item está disponível."
+- Ao recusar, usar o mesmo serviço de situação da F05, mostrar "Registro recusado.", remover o item da lista e registrar a mudança em `historico_alteracao` na mesma operação.
+- A comunidade acadêmica não vê os botões e recebe "Você não tem permissão para acessar esta tela."
 
 ## Registrar devolução (F04)
 

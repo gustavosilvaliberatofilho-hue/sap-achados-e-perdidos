@@ -59,16 +59,21 @@ Toda implementação deve referenciar a RN em comentário.
 
 ### Consulta
 - **RN06** — A consulta de itens exibe para a comunidade acadêmica apenas
-  objetos com situação `DISPONIVEL`. O `ADMIN_SADI` pode consultar objetos com
-  situação `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`; itens
-  `PENDENTE_CONFIRMACAO` não aparecem na consulta.
-- **RN07** — A pesquisa de objetos pode usar descrição ou local para todos os
-  perfis autenticados. O filtro por situação está disponível apenas para o
-  `ADMIN_SADI`; para a comunidade acadêmica, a consulta considera apenas itens
-  `DISPONIVEL`, mesmo que uma situação seja forçada pelo endereço.
+  objetos com situação `DISPONIVEL`, sem mostrar o local na lista. O
+  `ADMIN_SADI` pode consultar objetos com situação `DISPONIVEL`, `SOLICITADO`
+  ou `RETIRADO` e vê o local na lista; itens `PENDENTE_CONFIRMACAO` não aparecem
+  na consulta.
+- **RN07** — A pesquisa de objetos usa descrição para todos os perfis
+  autenticados e pode usar local apenas para o `ADMIN_SADI`. Para a comunidade
+  acadêmica, o campo de busca tem o rótulo "Busca por descrição" e o servidor
+  ignora parâmetro de local enviado pelo endereço. O filtro por situação está
+  disponível apenas para o `ADMIN_SADI`; para a comunidade acadêmica, a consulta
+  considera apenas itens `DISPONIVEL`, mesmo que uma situação seja forçada pelo
+  endereço.
 - **RN08** — O sistema exibe as informações do objeto necessárias para que o
   possível dono o identifique e acompanhe sua situação até a retirada. O detalhe
   de item que não esteja `DISPONIVEL` é bloqueado para a comunidade acadêmica.
+  O local de achado aparece no detalhe somente para o `ADMIN_SADI`.
 
 ### Situação do item
 - **RN09** — Somente o `ADMIN_SADI` pode alterar a situação pela tela de F05
@@ -80,9 +85,13 @@ Toda implementação deve referenciar a RN em comentário.
   o serviço de confirmação da F03, sem criar um caminho paralelo: na mesma
   transação grava `id_usuario_validador`, muda para `DISPONIVEL`, registra em
   `historico_alteracao` (RN16) e mostra "Registro confirmado. O item está
-  disponível."; a tela "Registros pendentes" da F03 continua existindo. A recusa
-  muda para `RECUSADO`, registra em `historico_alteracao` (RN16) e mostra
-  "Registro recusado." `RETIRADO` e `RECUSADO` nunca mudam por esta tela:
+  disponível."; a tela "Registros pendentes" da F03 continua existindo e mostra,
+  ao lado de "Confirmar registro", o botão "Recusar registro" somente para
+  `ADMIN_SADI`, que chega à tela pelo botão da tela Início, navegando pelos
+  botões. A recusa usa o mesmo serviço de situação da F05, na mesma transação,
+  muda para `RECUSADO`, registra em `historico_alteracao` (RN16), mostra
+  "Registro recusado." e remove o item da lista; a COMUNIDADE fica bloqueada.
+  `RETIRADO` e `RECUSADO` nunca mudam por esta tela:
   `RETIRADO` só a devolução da F04 define; `RECUSADO` é situação final. O
   servidor recusa qualquer outra transição, inclusive `PENDENTE_CONFIRMACAO` →
   `SOLICITADO` ou `RETIRADO` e as enviadas à força pelo endereço, com a mensagem

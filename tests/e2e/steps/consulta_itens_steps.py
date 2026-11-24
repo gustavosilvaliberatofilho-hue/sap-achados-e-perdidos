@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 
 from src.infrastructure.models import Local, Midia, Objeto, Perfil
 
+from auxiliares import abrir_consulta, abrir_detalhe_pela_lista
+
 Usuario = get_user_model()
 
 
@@ -80,7 +82,33 @@ def step_servidor_sadi_entrou(context):
 
 @when("ele acessa a consulta de achados e perdidos")
 def step_acessa_consulta(context):
-    context.page.goto(f"{context.base_url}/consulta/")
+    # RN06 - navegação normal a partir da tela Início
+    abrir_consulta(context)
+
+
+@then('ele vê os itens marcados como "DISPONIVEL" com descrição e data')
+def step_ve_disponiveis_sem_local(context):
+    # RN03, RN06 - a comunidade vê descrição e data, sem o local
+    body = context.page.content()
+    assert "Garrafa térmica azul" in body
+    assert "05/10/2026" not in body
+    assert "2026-10-05" in body
+    assert "Caderno de Informática" in body
+    assert "2026-10-06" in body
+    assert "DISPONIVEL" in body
+    assert "Carregador USB-C" not in body
+
+
+@then('ele não vê o rótulo "Local:" na lista')
+def step_nao_ve_rotulo_local_lista(context):
+    # RN03, RN06, RN07, RN08 - o local não é exibido para a comunidade
+    assert "Local:" not in context.page.content()
+
+
+@then('ele vê o rótulo "Local:" na lista')
+def step_ve_rotulo_local_lista(context):
+    # RN06, RN08 - o servidor do SADI vê o local na lista
+    assert "Local:" in context.page.content()
 
 
 @then('ele vê os itens marcados como "DISPONIVEL" com descrição, local e data')
@@ -93,10 +121,17 @@ def step_ve_disponiveis(context):
     assert "DISPONIVEL" in body
 
 
+@then('ele vê o campo de busca com o rótulo "Busca por descrição"')
+def step_ve_busca_descricao(context):
+    # RN03, RN06, RN07 - comunidade pesquisa somente por descrição
+    assert "Busca por descrição" in context.page.content()
+    assert "Busca por descrição ou local" not in context.page.content()
+
+
 @when('ele pesquisa pelo termo "{termo}"')
 def step_pesquisa_termo(context, termo):
     # RN07 - ver docs/01-escopo-e-regras.md
-    context.page.goto(f"{context.base_url}/consulta/")
+    abrir_consulta(context)
     context.page.fill("#q", termo)
     context.page.click("button[type='submit']")
 
@@ -106,6 +141,12 @@ def step_exibe_item(context, descricao):
     assert descricao in context.page.content()
 
 
+@then('o sistema não exibe o item "{descricao}" por esse local')
+def step_nao_exibe_item_por_local(context, descricao):
+    # RN07 - nome de local não encontra o item para a comunidade
+    assert descricao not in context.page.content()
+
+
 @then("não exibe os itens de outros locais")
 def step_nao_exibe_outros(context):
     body = context.page.content()
@@ -113,10 +154,25 @@ def step_nao_exibe_outros(context):
     assert "Carregador USB-C" not in body
 
 
+@when('ele força o parâmetro de local "{local}" pelo endereço da consulta')
+def step_forca_local(context, local):
+    # RN03, RN07 - parâmetro enviado diretamente pelo endereço deve ser ignorado
+    context.page.goto(f"{context.base_url}/consulta/?local={local}")
+
+
+@then("o sistema não filtra os itens por local")
+@then('ele vê os itens "{primeiro}" e "{segundo}"')
+def step_ve_itens_forcados(context, primeiro="Garrafa térmica azul", segundo="Caderno de Informática"):
+    # RN03, RN07 - a consulta da comunidade continua mostrando todos os disponíveis
+    body = context.page.content()
+    assert primeiro in body
+    assert segundo in body
+
+
 @when('ele filtra os objetos pela situação "{situacao}"')
 def step_filtra_situacao(context, situacao):
     # RN07 - ver docs/01-escopo-e-regras.md
-    context.page.goto(f"{context.base_url}/consulta/")
+    abrir_consulta(context)
     context.page.select_option("#situacao", situacao)
     context.page.click("button[type='submit']")
 
@@ -162,8 +218,7 @@ def step_ve_apenas_disponiveis(context):
 def step_abre_detalhe(context, descricao):
     # RN08 - ver docs/01-escopo-e-regras.md
     context.item_detalhe = descricao
-    context.page.goto(f"{context.base_url}/consulta/")
-    context.page.click(f"text={descricao}")
+    abrir_detalhe_pela_lista(context, descricao)
 
 
 @when('ele tenta abrir o detalhe do item "{descricao}"')
@@ -174,12 +229,32 @@ def step_tenta_abrir_detalhe(context, descricao):
     context.page.goto(f"{context.base_url}/itens/{obj.id_objeto}/")
 
 
+@then("ele vê a descrição completa, a data, a foto e a situação atual")
+def step_ve_detalhes_sem_local(context):
+    # RN08 - a comunidade vê descrição, data, foto e situação, sem o local
+    obj = Objeto.objects.get(descricao=context.item_detalhe)
+    body = context.page.content()
+    assert obj.descricao in body
+    assert obj.data_encontrado in body
+    assert obj.status_atual in body
+    assert "<img" in body
+    assert "Local:" not in body
+    assert obj.local.nome not in body
+
+
+@then('ele não vê o rótulo "Local:" no detalhe')
+def step_nao_ve_local_no_detalhe(context):
+    # RN03, RN06, RN08 - o local não aparece no detalhe da comunidade
+    assert "Local:" not in context.page.content()
+
+
 @then("ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual")
 def step_ve_detalhes(context):
     # RN08 - ver docs/01-escopo-e-regras.md
     obj = Objeto.objects.get(descricao=context.item_detalhe)
     body = context.page.content()
     assert obj.descricao in body
+    assert "Local encontrado" in body
     assert obj.local.nome in body
     assert obj.data_encontrado in body
     assert obj.status_atual in body

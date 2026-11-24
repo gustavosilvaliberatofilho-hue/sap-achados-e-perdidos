@@ -66,10 +66,12 @@ def test_telas_de_registro_exigem_login(client):
         resposta = client.get(url, follow=True)
         assert resposta.redirect_chain[0][0] == reverse("login")
 
-    resposta = client.post(
-        reverse("confirmar_registro", args=[1]), follow=True
-    )
-    assert resposta.redirect_chain[0][0] == reverse("login")
+    for url in (
+        reverse("confirmar_registro", args=[1]),
+        reverse("recusar_registro", args=[1]),
+    ):
+        resposta = client.post(url, follow=True)
+        assert resposta.redirect_chain[0][0] == reverse("login")
 
 
 @pytest.mark.django_db
@@ -208,7 +210,7 @@ def test_comunidade_nao_acessa_registros_pendentes_nem_confirma(
 @pytest.mark.django_db
 def test_admin_ve_apenas_registros_pendentes(client, usuario_admin, usuario_comunidade, local_registro):
     # RN03, RN05 - ver docs/01-escopo-e-regras.md
-    criar_pendente(local_registro, usuario_comunidade, "Mochila pendente")
+    pendente = criar_pendente(local_registro, usuario_comunidade, "Mochila pendente")
     Objeto.objects.create(
         descricao="Item já disponível",
         data_encontrado="2026-10-08",
@@ -226,7 +228,9 @@ def test_admin_ve_apenas_registros_pendentes(client, usuario_admin, usuario_comu
     assert "2026-10-08" in conteudo
     assert "/media/objetos/pendente.jpg" in conteudo
     assert "Item já disponível" not in conteudo
+    assert f'href="{reverse("detalhe_item", args=[pendente.id_objeto])}"' in conteudo
     assert "Confirmar registro" in conteudo
+    assert "Recusar registro" in conteudo
 
 
 @pytest.mark.django_db

@@ -5,6 +5,8 @@ from django.urls import reverse
 
 from src.infrastructure.models import HistoricoAlteracao, Objeto, Retirada, SolicitacaoRetirada
 
+from auxiliares import abrir_detalhe_pela_lista
+
 
 def _objeto(context, descricao):
     return Objeto.objects.get(descricao=descricao)
@@ -16,9 +18,13 @@ def _abrir_formulario(context, descricao, matricula=""):
     context.item_devolucao = descricao
     context.situacao_antes = objeto.status_atual
     context.matricula_devolucao = matricula
-    context.page.goto(
-        f"{context.base_url}{reverse('formulario_devolucao', args=[objeto.id_objeto])}"
-    )
+    if objeto.status_atual in ("DISPONIVEL", "SOLICITADO"):
+        abrir_detalhe_pela_lista(context, descricao)
+        context.page.get_by_role("link", name="Registrar devolução").click()
+    else:
+        context.page.goto(
+            f"{context.base_url}{reverse('formulario_devolucao', args=[objeto.id_objeto])}"
+        )
     return objeto
 
 
@@ -35,7 +41,7 @@ def step_registra_devolucao(context, descricao, matricula):
     context.item_devolucao = descricao
     context.matricula_devolucao = matricula
     context.situacao_antes = objeto.status_atual
-    context.page.goto(f"{context.base_url}{reverse('detalhe_item', args=[objeto.id_objeto])}")
+    abrir_detalhe_pela_lista(context, descricao)
     context.page.get_by_role("link", name="Registrar devolução").click()
     context.page.fill("#matricula", matricula)
     context.page.get_by_role("button", name="Registrar devolução").click()

@@ -9,6 +9,8 @@ from PIL import Image
 
 from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto, Perfil
 
+from auxiliares import abrir_pendentes, abrir_registro_objeto
+
 Usuario = get_user_model()
 
 
@@ -38,7 +40,8 @@ def converter_data(data):
 
 
 def abrir_formulario(context):
-    context.page.goto(f"{context.base_url}/registrar-objeto/")
+    # RN04 - navegação normal a partir da tela Início
+    abrir_registro_objeto(context)
 
 
 @when('ele registra um objeto encontrado com descrição "{descricao}", local cadastrado "{local}", data "{data}" e foto "{nome_foto}"')
@@ -144,8 +147,8 @@ def criar_registro_pendente(context):
 def step_abre_pendentes(context):
     # RN03, RN05 - ver docs/01-escopo-e-regras.md
     criar_registro_pendente(context)
-    context.page.goto(f"{context.base_url}/inicio/")
-    context.page.get_by_role("button", name="Registros pendentes").click()
+    # RN03, RN05 - uso normal: abrir a tela pelo botão da tela Início
+    abrir_pendentes(context)
     assert "Registros pendentes" in context.page.content()
     assert "Mochila aguardando confirmação" in context.page.content()
 
@@ -167,9 +170,17 @@ def step_objeto_disponivel(context, situacao):
 @then("a mudança fica registrada em historico_alteracao")
 def step_historico_registrado(context):
     # RN16 - ver docs/01-escopo-e-regras.md
+    context.objeto_pendente.refresh_from_db()
     alteracoes = HistoricoAlteracao.objects.filter(objeto=context.objeto_pendente)
-    assert alteracoes.filter(campo_alterado="status_atual", valor_novo="DISPONIVEL").exists()
-    assert alteracoes.filter(campo_alterado="id_usuario_validador").exists()
+    if context.objeto_pendente.status_atual == "RECUSADO":
+        assert alteracoes.filter(
+            campo_alterado="status_atual",
+            valor_anterior="PENDENTE_CONFIRMACAO",
+            valor_novo="RECUSADO",
+        ).exists()
+    else:
+        assert alteracoes.filter(campo_alterado="status_atual", valor_novo="DISPONIVEL").exists()
+        assert alteracoes.filter(campo_alterado="id_usuario_validador").exists()
 
 
 @when('ele tenta abrir a tela "Registros pendentes"')

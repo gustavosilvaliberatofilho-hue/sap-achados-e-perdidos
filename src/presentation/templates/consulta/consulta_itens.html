@@ -8,7 +8,7 @@
 <form method="get" class="card card-body mb-3">
   <div class="row g-2">
     <div class="col-md-6">
-      <label for="q" class="form-label">Busca por descrição ou local</label>
+      <label for="q" class="form-label">{% if mostrar_busca_por_local %}Busca por descrição ou local{% else %}Busca por descrição{% endif %}</label>
       <input id="q" name="q" class="form-control" value="{{ termo }}">
     </div>
     {% if mostrar_filtro_situacao %}
@@ -36,7 +36,10 @@
           <h2 class="h6 mb-1">{{ item.descricao }}</h2>
           <small class="status-item">{{ item.status_atual }}</small>
         </div>
-        <p class="mb-1">Local: {{ item.local_nome }} | Data: {{ item.data_encontrado }}</p>
+        <p class="mb-1">{% if mostrar_local %}Local: {{ item.local_nome }} | {% endif %}Data: {{ item.data_encontrado }}</p>
+        {% if item.alerta_solicitado.mostrar %}
+          <p class="mb-1 alerta-solicitado" id="alerta-solicitado-{{ item.id_objeto }}">{{ item.alerta_solicitado.texto }}</p>
+        {% endif %}
       </a>
     {% endfor %}
   </div>

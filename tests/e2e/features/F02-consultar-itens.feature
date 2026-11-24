@@ -13,10 +13,37 @@ Funcionalidade: Consultar e pesquisar objetos cadastrados
   Cenário: Visualizar lista de itens disponíveis (R02, R03, R10)
     Dado que um usuário entrou no sistema
     Quando ele acessa a consulta de achados e perdidos
-    Então ele vê os itens marcados como "DISPONIVEL" com descrição, local e data
+    Então ele vê os itens marcados como "DISPONIVEL" com descrição e data
+    E ele não vê o rótulo "Local:" na lista
 
-  Cenário: Pesquisar item por descrição ou local (R02)
+  Cenário: ADMIN_SADI vê o local na lista (R02, R06)
+    Dado que um servidor do SADI entrou no sistema
+    Quando ele acessa a consulta de achados e perdidos
+    Então ele vê o rótulo "Local:" na lista
+    E ele vê os itens marcados como "DISPONIVEL" com descrição, local e data
+
+  Cenário: Buscar por descrição como COMUNIDADE (R02)
     Dado que um usuário entrou no sistema
+    Quando ele acessa a consulta de achados e perdidos
+    Então ele vê o campo de busca com o rótulo "Busca por descrição"
+    Quando ele pesquisa pelo termo "Garrafa"
+    Então o sistema exibe o item "Garrafa térmica azul"
+    E não exibe os itens de outros locais
+
+  Cenário: Buscar por nome de local como COMUNIDADE não encontra o item por esse local (R02)
+    Dado que um usuário entrou no sistema
+    Quando ele pesquisa pelo termo "Biblioteca"
+    Então o sistema não exibe o item "Garrafa térmica azul" por esse local
+    E o sistema mostra a mensagem "Nenhum item encontrado."
+
+  Cenário: COMUNIDADE não filtra por local enviado pelo endereço (R02)
+    Dado que um usuário entrou no sistema
+    Quando ele força o parâmetro de local "Biblioteca" pelo endereço da consulta
+    Então o sistema não filtra os itens por local
+    E ele vê os itens "Garrafa térmica azul" e "Caderno de Informática"
+
+  Cenário: Pesquisar item por local como ADMIN_SADI (R02)
+    Dado que um servidor do SADI entrou no sistema
     Quando ele pesquisa pelo termo "Biblioteca"
     Então o sistema exibe o item "Garrafa térmica azul"
     E não exibe os itens de outros locais
@@ -29,7 +56,8 @@ Funcionalidade: Consultar e pesquisar objetos cadastrados
   Cenário: Visualizar detalhes do objeto para identificação (R03)
     Dado que um usuário entrou no sistema
     Quando ele abre os detalhes do item "Garrafa térmica azul"
-    Então ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual
+    Então ele vê a descrição completa, a data, a foto e a situação atual
+    E ele não vê o rótulo "Local:" no detalhe
 
   Cenário: Comunidade acadêmica não vê item RETIRADO na lista (R02, R07, R10)
     Dado que um usuário entrou no sistema

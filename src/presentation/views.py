@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
+from src.application.alteracao_situacao import alterar_situacao
 from src.application.autenticacao import entrar, sair
 from src.application.consulta_itens import buscar_itens, listar_itens, obter_detalhe_item
 from src.application.devolucao import (
@@ -14,8 +15,19 @@ from src.application.registrar_objeto import (
     listar_registros_pendentes,
     registrar_objeto,
 )
+from src.domain.alteracao_situacao import (
+    SITUACAO_RECUSADO,
+    ErroAlteracaoSituacao,
+    mensagem_sucesso_alteracao,
+    normalizar_situacao,
+    opcoes_situacao,
+)
 from src.domain.autenticacao import CredenciaisInvalidas, PermissaoNegada, UsuarioInativo
-from src.domain.consulta_itens import permite_filtro_situacao
+from src.domain.consulta_itens import (
+    permite_busca_por_local,
+    permite_filtro_situacao,
+    pode_ver_local,
+)
 from src.domain.devolucao import (
     MENSAGEM_AVISO_CONFERENCIA,
     MENSAGEM_SUCESSO,
@@ -62,6 +74,7 @@ def consulta_itens_view(request):
     # RN01, RN03, RN05, RN06, RN07, RN10 - ver docs/01-escopo-e-regras.md
     perfil = request.user.perfil.nome
     termo = request.GET.get("q", "").strip()
+    # RN03, RN06, RN07 - qualquer parâmetro "local" enviado pelo endereço é ignorado
     situacao = request.GET.get("situacao", "").strip().upper()
     if not permite_filtro_situacao(perfil):
         # RN03, RN07 - a comunidade não filtra por situação, nem pela URL
@@ -78,6 +91,8 @@ def consulta_itens_view(request):
             "termo": termo,
             "situacao": situacao,
             "mostrar_filtro_situacao": permite_filtro_situacao(perfil),
+            "mostrar_busca_por_local": permite_busca_por_local(perfil),
+            "mostrar_local": pode_ver_local(perfil),
         },
     )
 
@@ -93,13 +108,18 @@ def detalhe_item_view(request, id_objeto):
         # RN03, RN08 - detalhe de item não disponível é bloqueado para a comunidade
         messages.error(request, erro.mensagem)
         return redirect("inicio")
+    opcoes = opcoes_situacao(item["status_atual"]) if perfil == "ADMIN_SADI" else ()
     return render(
         request,
         "consulta/detalhe_item.html",
         {
             "item": item,
             "perfil": perfil,
+            "mostrar_local": pode_ver_local(perfil),
             "mostrar_botao_devolucao": pode_registrar_devolucao(perfil, item["status_atual"]),
+            "mostrar_botao_alterar_situacao": bool(opcoes),
+            "opcoes_situacao": opcoes,
+            "alerta_solicitado": item["alerta_solicitado"],
         },
     )
 
@@ -165,6 +185,42 @@ def confirmar_registro_view(request, id_objeto):
             messages.success(request, "Registro confirmado. O item está disponível.")
         except ErroRegistroObjeto as erro:
             messages.error(request, erro.mensagem)
+    return redirect("registros_pendentes")
+
+
+def _aplicar_alteracao_situacao(request, id_objeto, destino):
+    # RN03, RN09, RN16 - único caminho de alteração, usado pelo detalhe e por pendentes
+    objeto = get_object_or_404(Objeto, id_objeto=id_objeto)
+    situacao_anterior = objeto.status_atual
+    try:
+        alterar_situacao(
+            id_objeto=id_objeto,
+            situacao_nova=destino,
+            id_usuario=request.user.id_usuario,
+            perfil=request.user.perfil.nome,
+        )
+    except (ErroAlteracaoSituacao, ErroRegistroObjeto) as erro:
+        messages.error(request, erro.mensagem)
+    else:
+        messages.success(
+            request,
+            mensagem_sucesso_alteracao(situacao_anterior, normalizar_situacao(destino)),
+        )
+
+
+@admin_sadi_obrigatorio
+def alterar_situacao_view(request, id_objeto, situacao_nova=""):
+    # RN03, RN09, RN16 - rota protegida no servidor, não apenas no botão da tela
+    destino = situacao_nova or request.POST.get("situacao", "") or request.GET.get("situacao", "")
+    _aplicar_alteracao_situacao(request, id_objeto, destino)
+    return redirect("detalhe_item", id_objeto=id_objeto)
+
+
+@admin_sadi_obrigatorio
+def recusar_registro_view(request, id_objeto):
+    # RN03, RN05, RN09, RN16 - recusa reaproveita o serviço de situação da F05
+    if request.method == "POST":
+        _aplicar_alteracao_situacao(request, id_objeto, SITUACAO_RECUSADO)
     return redirect("registros_pendentes")
 
 

@@ -61,6 +61,26 @@ Funcionalidade: Alterar a situação do objeto no SADI
     E o sistema mostra a mensagem "Registro recusado."
     E o item não aparece na consulta pública
 
+  Cenário: ADMIN_SADI recusa registro pela tela "Registros pendentes" (R07, R09)
+    Dado que um servidor do SADI entrou no sistema
+    Dado que existe um objeto com situação "PENDENTE_CONFIRMACAO"
+    Quando ele navega pelos botões da tela Início até a tela "Registros pendentes", sem abrir endereço direto
+    Então ele vê os botões "Confirmar registro" e "Recusar registro" ao lado do registro pendente
+    Quando ele usa o botão "Recusar registro"
+    Então a situação do item passa a ser "RECUSADO"
+    E a mudança fica registrada em historico_alteracao
+    E o sistema mostra a mensagem "Registro recusado."
+    E o registro não aparece mais na lista "Registros pendentes"
+
+  Cenário: COMUNIDADE não vê nem usa "Recusar registro" (R07, R09)
+    Dado que Gustavo entrou no sistema com perfil "COMUNIDADE"
+    Dado que existe um objeto com situação "PENDENTE_CONFIRMACAO"
+    Quando ele tenta abrir a tela "Registros pendentes"
+    Então o sistema mostra a mensagem "Você não tem permissão para acessar esta tela."
+    E ele não vê o botão "Recusar registro"
+    E a situação do item continua "PENDENTE_CONFIRMACAO"
+    E nenhuma mudança fica registrada em historico_alteracao
+
   Cenário: PENDENTE_CONFIRMACAO recusa SOLICITADO e RETIRADO forçados (R07)
     Dado que um servidor do SADI entrou no sistema
     Dado que existe um objeto com situação "PENDENTE_CONFIRMACAO"

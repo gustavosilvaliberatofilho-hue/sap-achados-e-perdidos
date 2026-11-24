@@ -5,8 +5,10 @@ from src.domain.consulta_itens import (
     filtrar_itens,
     listar_itens_disponiveis,
     listar_itens_visiveis,
+    permite_busca_por_local,
     permite_filtro_situacao,
     pode_acessar_detalhe,
+    pode_ver_local,
 )
 
 
@@ -31,10 +33,16 @@ def test_pendente_confirmacao_nao_aparece_na_lista_disponiveis():
     assert all(i["status_atual"] != "PENDENTE_CONFIRMACAO" for i in resultado)
 
 
-def test_pesquisa_por_local():
-    # RN07 - ver docs/01-escopo-e-regras.md
+def test_admin_pesquisa_por_local():
+    # RN03, RN06, RN07 - a busca por local continua disponível somente ao SADI
     resultado = filtrar_itens(ITENS, CriteriosConsulta(termo="Biblioteca"), "ADMIN_SADI")
     assert [i["descricao"] for i in resultado] == ["Garrafa térmica azul"]
+
+
+def test_comunidade_nao_pesquisa_por_local():
+    # RN03, RN06, RN07 - nome de local não encontra item por esse local
+    resultado = filtrar_itens(ITENS, CriteriosConsulta(termo="Biblioteca"), "COMUNIDADE")
+    assert resultado == []
 
 
 def test_pesquisa_por_descricao():
@@ -79,6 +87,13 @@ def test_filtro_por_situacao_apenas_admin():
     assert permite_filtro_situacao("ADMIN_SADI") is True
 
 
+@pytest.mark.parametrize("perfil, esperado", [("COMUNIDADE", False), ("ADMIN_SADI", True)])
+def test_local_e_busca_por_local_restritos_ao_sadi(perfil, esperado):
+    # RN03, RN06, RN07, RN08 - o local do achado não é informação pública
+    assert pode_ver_local(perfil) is esperado
+    assert permite_busca_por_local(perfil) is esperado
+
+
 def test_comunidade_ignora_situacao_forcada_pela_url():
     # RN03, RN06, RN07 - ver docs/01-escopo-e-regras.md
     resultado = filtrar_itens(ITENS, CriteriosConsulta(situacao="RETIRADO"), "COMUNIDADE")
@@ -93,14 +108,15 @@ def test_admin_nao_ve_pendente_mesmo_forcando_situacao():
 
 
 @pytest.mark.parametrize("perfil", ["COMUNIDADE", "ADMIN_SADI"])
-def test_pesquisa_por_descricao_ou_local_respeita_perfil(perfil):
-    # RN06, RN07 - ver docs/01-escopo-e-regras.md
+def test_pesquisa_respeita_a_restricao_do_local(perfil):
+    # RN03, RN06, RN07 - descrição para todos; local apenas para o ADMIN_SADI
     por_local = filtrar_itens(ITENS, CriteriosConsulta(termo="Biblioteca"), perfil)
-    assert [i["descricao"] for i in por_local] == ["Garrafa térmica azul"]
+    assert [i["descricao"] for i in por_local] == (
+        ["Garrafa térmica azul"] if perfil == "ADMIN_SADI" else []
+    )
 
-    por_descricao = filtrar_itens(ITENS, CriteriosConsulta(termo="Carregador"), perfil)
-    esperado = ["Carregador USB-C"] if perfil == "ADMIN_SADI" else []
-    assert [i["descricao"] for i in por_descricao] == esperado
+    por_descricao = filtrar_itens(ITENS, CriteriosConsulta(termo="Garrafa"), perfil)
+    assert [i["descricao"] for i in por_descricao] == ["Garrafa térmica azul"]
 
 
 @pytest.mark.parametrize("situacao", ["SOLICITADO", "RETIRADO", "PENDENTE_CONFIRMACAO"])
@@ -120,6 +136,8 @@ def test_admin_acessa_detalhe_de_itens_da_consulta(situacao):
     assert pode_acessar_detalhe("ADMIN_SADI", situacao) is True
 
 
-def test_admin_nao_acessa_detalhe_de_item_pendente():
-    # RN03, RN06 - ver docs/01-escopo-e-regras.md
-    assert pode_acessar_detalhe("ADMIN_SADI", "PENDENTE_CONFIRMACAO") is False
+@pytest.mark.parametrize("situacao", ["PENDENTE_CONFIRMACAO", "RECUSADO"])
+def test_admin_acessa_detalhe_de_item_pendente_ou_recusado(situacao):
+    # RN09, RN10 - a tela de status do SADI precisa abrir pendentes e recusados;
+    # RN03, RN06 - a consulta continua sem essas situações
+    assert pode_acessar_detalhe("ADMIN_SADI", situacao) is True

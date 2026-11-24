@@ -7,9 +7,16 @@ class CriteriosConsulta:
     situacao: str = ""
 
 
-SITUACOES = ("PENDENTE_CONFIRMACAO", "DISPONIVEL", "SOLICITADO", "RETIRADO")
+SITUACOES = ("PENDENTE_CONFIRMACAO", "DISPONIVEL", "SOLICITADO", "RETIRADO", "RECUSADO")
 SITUACOES_COMUNIDADE = ("DISPONIVEL",)
 SITUACOES_ADMIN_SADI = ("DISPONIVEL", "SOLICITADO", "RETIRADO")
+SITUACOES_ADMIN_DETALHE = (
+    "PENDENTE_CONFIRMACAO",
+    "DISPONIVEL",
+    "SOLICITADO",
+    "RETIRADO",
+    "RECUSADO",
+)
 
 
 def situacoes_visiveis(perfil: str) -> tuple[str, ...]:
@@ -21,6 +28,16 @@ def situacoes_visiveis(perfil: str) -> tuple[str, ...]:
 
 def permite_filtro_situacao(perfil: str) -> bool:
     # RN03, RN07 - ver docs/01-escopo-e-regras.md
+    return perfil == "ADMIN_SADI"
+
+
+def pode_ver_local(perfil: str) -> bool:
+    # RN03, RN06, RN08 - o local de achado é restrito ao servidor do SADI
+    return perfil == "ADMIN_SADI"
+
+
+def permite_busca_por_local(perfil: str) -> bool:
+    # RN07 - a busca por local acompanha a restrição do local ao SADI
     return perfil == "ADMIN_SADI"
 
 
@@ -42,11 +59,13 @@ def filtrar_itens(itens, criterios: CriteriosConsulta, perfil: str):
     situacao = (criterios.situacao or "").strip().upper()
 
     if termo:
-        # RN07 - ver docs/01-escopo-e-regras.md
+        # RN03, RN06, RN07 - a comunidade pesquisa só por descrição
+        campos = ["descricao"]
+        if permite_busca_por_local(perfil):
+            # RN07 - somente o ADMIN_SADI busca também pelo local
+            campos.append("local_nome")
         resultado = [
-            item
-            for item in resultado
-            if termo in item["descricao"].lower() or termo in item["local_nome"].lower()
+            item for item in resultado if any(termo in item[campo].lower() for campo in campos)
         ]
 
     if situacao and permite_filtro_situacao(perfil):
@@ -60,5 +79,8 @@ def filtrar_itens(itens, criterios: CriteriosConsulta, perfil: str):
 
 
 def pode_acessar_detalhe(perfil: str, situacao: str) -> bool:
-    # RN03, RN08 - ver docs/01-escopo-e-regras.md
+    # RN03, RN08 - a comunidade só vê detalhe de item DISPONIVEL;
+    # RN09, RN10 - o ADMIN_SADI abre pendentes e recusados para alterar a situação
+    if perfil == "ADMIN_SADI":
+        return situacao in SITUACOES_ADMIN_DETALHE
     return situacao in situacoes_visiveis(perfil)

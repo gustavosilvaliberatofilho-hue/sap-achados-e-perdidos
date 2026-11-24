@@ -17,12 +17,19 @@
         <h2 class="h6">{{ registro.descricao }}</h2>
         <p class="mb-1">Local: {{ registro.local_nome }}</p>
         <p class="mb-1">Data: {{ registro.data_encontrado }}</p>
+        <a href="{% url 'detalhe_item' registro.id_objeto %}" class="btn btn-link btn-sm p-0">Ver detalhe</a>
       </div>
       <div class="col-md-3 text-md-end">
-        <form method="post" action="{% url 'confirmar_registro' registro.id_objeto %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-primary">Confirmar registro</button>
-        </form>
+        <div class="d-flex gap-2 justify-content-md-end">
+          <form method="post" action="{% url 'confirmar_registro' registro.id_objeto %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" id="botao-confirmar-registro">Confirmar registro</button>
+          </form>
+          <form method="post" action="{% url 'recusar_registro' registro.id_objeto %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger" id="botao-recusar-registro">Recusar registro</button>
+          </form>
+        </div>
       </div>
     </div>
   </article>

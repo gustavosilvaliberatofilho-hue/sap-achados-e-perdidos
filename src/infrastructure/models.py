@@ -106,6 +106,7 @@ class Objeto(models.Model):
         ("DISPONIVEL", "DISPONIVEL"),
         ("SOLICITADO", "SOLICITADO"),
         ("RETIRADO", "RETIRADO"),
+        ("RECUSADO", "RECUSADO"),
     ]
 
     id_objeto = models.AutoField(primary_key=True)
@@ -134,7 +135,15 @@ class Objeto(models.Model):
         db_table = "objeto"
         constraints = [
             models.CheckConstraint(
-                condition=Q(status_atual__in=["PENDENTE_CONFIRMACAO", "DISPONIVEL", "SOLICITADO", "RETIRADO"]),
+                condition=Q(
+                    status_atual__in=[
+                        "PENDENTE_CONFIRMACAO",
+                        "DISPONIVEL",
+                        "SOLICITADO",
+                        "RETIRADO",
+                        "RECUSADO",
+                    ]
+                ),
                 name="objeto_status_valido",
             ),
         ]

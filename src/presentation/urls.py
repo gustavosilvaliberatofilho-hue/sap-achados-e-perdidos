@@ -8,12 +8,27 @@ urlpatterns = [
     path("sair/", views.sair_view, name="sair"),
     path("consulta/", views.consulta_itens_view, name="consulta_itens"),
     path("itens/<int:id_objeto>/", views.detalhe_item_view, name="detalhe_item"),
+    path(
+        "itens/<int:id_objeto>/situacao/",
+        views.alterar_situacao_view,
+        name="alterar_situacao",
+    ),
+    path(
+        "itens/<int:id_objeto>/situacao/<str:situacao_nova>/",
+        views.alterar_situacao_view,
+        name="alterar_situacao_forcada",
+    ),
     path("registrar-objeto/", views.registrar_objeto_view, name="registrar_objeto"),
     path("registros-pendentes/", views.registros_pendentes_view, name="registros_pendentes"),
     path(
         "registros-pendentes/<int:id_objeto>/confirmar/",
         views.confirmar_registro_view,
         name="confirmar_registro",
+    ),
+    path(
+        "registros-pendentes/<int:id_objeto>/recusar/",
+        views.recusar_registro_view,
+        name="recusar_registro",
     ),
     path("registrar-devolucao/", views.registrar_devolucao_view, name="registrar_devolucao"),
     path(

@@ -19,6 +19,11 @@ The system SHALL aceitar, quando executada por `ADMIN_SADI`, somente as transiç
 - **AND** mostra "Registro recusado."
 - **AND** o item não aparece na consulta pública
 
+#### Scenario: Recusa de registro na tela Registros pendentes
+- **WHEN** um `ADMIN_SADI` chega à tela "Registros pendentes" pelo botão da tela Início, navegando pelos botões sem abrir endereço direto, e usa o botão "Recusar registro" ao lado de um registro pendente
+- **THEN** o sistema usa o mesmo serviço de situação da F05 para mudar `PENDENTE_CONFIRMACAO` para `RECUSADO`, na mesma transação, e registra em `historico_alteracao` (RN16)
+- **AND** mostra "Registro recusado." e remove o item da lista "Registros pendentes"
+
 #### Scenario: DISPONIVEL para SOLICITADO
 - **WHEN** um `ADMIN_SADI` escolhe "Solicitado" no detalhe de um item `DISPONIVEL`
 - **THEN** o sistema muda a situação para `SOLICITADO` e mostra "Situação atualizada com sucesso."
@@ -50,6 +55,10 @@ The system SHALL recusar qualquer transição fora da lista aprovada, inclusive 
 - **WHEN** um usuário `COMUNIDADE` envia uma alteração de situação, mesmo diretamente pelo endereço
 - **THEN** o servidor nega a operação e mostra "Você não tem permissão para acessar esta tela."
 
+#### Scenario: COMUNIDADE tenta recusar registro pendente
+- **WHEN** um usuário `COMUNIDADE` tenta abrir "Registros pendentes" ou usar "Recusar registro", inclusive pelo endereço
+- **THEN** o servidor nega a operação, mostra "Você não tem permissão para acessar esta tela." e nenhuma situação é alterada
+
 ### Requirement: Opções oferecidas pela tela (RN09)
 The system SHALL mostrar no detalhe do item, somente para `ADMIN_SADI`, o botão "Alterar situação" com as opções válidas para a situação atual.
 
@@ -57,6 +66,11 @@ The system SHALL mostrar no detalhe do item, somente para `ADMIN_SADI`, o botão
 - **WHEN** um `ADMIN_SADI` abre o detalhe de um item `PENDENTE_CONFIRMACAO`, `DISPONIVEL` ou `SOLICITADO`
 - **THEN** a tela oferece "Disponível" e "Recusado" para `PENDENTE_CONFIRMACAO`, somente "Solicitado" para `DISPONIVEL` e somente "Disponível" para `SOLICITADO`
 - **AND** o botão "Alterar situação" não aparece para `RETIRADO` ou `RECUSADO`
+
+#### Scenario: Botões em Registros pendentes
+- **WHEN** um `ADMIN_SADI` abre a tela "Registros pendentes" pelo botão da tela Início
+- **THEN** cada registro mostra, ao lado de "Confirmar registro", o botão "Recusar registro"
+- **AND** a COMUNIDADE não vê "Confirmar registro" nem "Recusar registro"
 
 ### Requirement: Alerta de item solicitado (RN10)
 The system SHALL exibir, no detalhe do item e na lista do SADI, o texto "Solicitado há X dias" para itens `SOLICITADO`, calculando X a partir do último registro de `historico_alteracao` em que `campo_alterado = 'status_atual'` e `valor_novo = 'SOLICITADO'`. Quando X passa de 14, o sistema SHALL acrescentar "Prazo de 14 dias vencido", nunca usando apenas cor.

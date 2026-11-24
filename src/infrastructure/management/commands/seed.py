@@ -1,6 +1,16 @@
-from django.core.management.base import BaseCommand
+from datetime import timedelta
 
-from src.infrastructure.models import Local, Midia, Objeto, Perfil, Usuario
+from django.core.management.base import BaseCommand
+from django.utils import timezone
+
+from src.infrastructure.models import (
+    HistoricoAlteracao,
+    Local,
+    Midia,
+    Objeto,
+    Perfil,
+    Usuario,
+)
 
 
 USUARIOS_SEED = [
@@ -76,6 +86,13 @@ OBJETOS_SEED = [
         "foto": "/media/chave.jpg",
     },
     {
+        "descricao": "Mochila azul",
+        "data_encontrado": "2026-11-10",
+        "status_atual": "SOLICITADO",
+        "local": "Sala 04",
+        "foto": "/media/mochila-azul.jpg",
+    },
+    {
         "descricao": "Mochila preta",
         "data_encontrado": "2026-10-08",
         "status_atual": "PENDENTE_CONFIRMACAO",
@@ -98,9 +115,14 @@ OBJETOS_SEED = [
     },
 ]
 
+DIAS_SOLICITACAO_SEED = {
+    "Chave com chaveiro verde": 20,
+    "Mochila azul": 2,
+}
+
 
 class Command(BaseCommand):
-    help = "Cria perfis, usuários, locais e itens de teste para F01/F02/F03/F04."
+    help = "Cria perfis, usuários, locais e itens de teste para F01/F02/F03/F04/F05."
 
     def handle(self, *args, **options):
         perfis = {}
@@ -152,7 +174,9 @@ class Command(BaseCommand):
                     "status_atual": dados["status_atual"],
                     "local": locais[dados["local"]],
                     "usuario_cadastro": cadastrante,
-                    "usuario_validador": validador if dados["status_atual"] == "DISPONIVEL" else None,
+                    "usuario_validador": validador
+                    if dados["status_atual"] in ("DISPONIVEL", "SOLICITADO")
+                    else None,
                     "criado_em": f"{dados['data_encontrado']}T00:00:00Z",
                 },
             )
@@ -165,5 +189,19 @@ class Command(BaseCommand):
                     "data_envio": f"{dados['data_encontrado']}T00:00:00Z",
                 },
             )
+
+            dias = DIAS_SOLICITACAO_SEED.get(dados["descricao"])
+            if dias is not None:
+                # RN10, RN16 - um histórico por item, recalculado a cada execução
+                HistoricoAlteracao.objects.update_or_create(
+                    objeto=objeto,
+                    campo_alterado="status_atual",
+                    valor_novo="SOLICITADO",
+                    defaults={
+                        "valor_anterior": "DISPONIVEL",
+                        "data_hora": (timezone.now() - timedelta(days=dias)).isoformat(),
+                        "usuario": validador,
+                    },
+                )
 
         self.stdout.write(self.style.SUCCESS("Seed concluído."))
