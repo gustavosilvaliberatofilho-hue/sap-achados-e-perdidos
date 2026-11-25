@@ -128,11 +128,52 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ## Consultar histórico (F06)
 
-- Tela do SADI, aberta a partir de um item retirado.
-- Mostra, para cada retirada, a matrícula do responsável, a data, a hora e as
-  informações relacionadas.
-- A tela é somente para leitura.
+### Botão na tela Início (SADI)
+
+- O botão "Consultar histórico" aparece na tela Início, ao lado de "Registros
+  pendentes", somente para o `ADMIN_SADI`.
+- A COMUNIDADE não vê o botão. Se abrir o endereço da tela diretamente, recebe a
+  mensagem "Você não tem permissão para acessar esta tela.".
+- Caminho de uso normal: tela Início → botão "Consultar histórico".
+
+### Tela geral "Consultar histórico" (SADI)
+
+- A tela é somente leitura: não há ações de editar, apagar ou salvar dados.
+- Mostra os itens que possuem pelo menos uma alteração registrada em
+  `historico_alteracao`, em qualquer situação, inclusive "Recusado" e
+  "Retirado".
+- Itens sem alteração registrada não aparecem na lista.
+- A lista vai da modificação mais recente para a mais antiga, usando a data/hora
+  da última alteração de cada item.
+- Campo de pesquisa pelo nome/descrição do objeto; a pesquisa não altera os
+  registros de histórico.
+- Cada item da lista abre a tela "Histórico do item" com `?origem=historico`,
+  para que o botão "Voltar" saiba onde retornar.
+
+### Histórico do item (SADI)
+
+- O botão "Ver histórico" continua no detalhe do item e aparece somente para o
+  `ADMIN_SADI`.
+- Outro caminho de uso: tela Início → botão "Consultar itens" → detalhe do
+  item → botão "Ver histórico", sem abrir endereço direto.
+- O botão "Voltar" retorna para a tela geral "Consultar histórico" quando o
+  histórico foi aberto pela lista (`?origem=historico`). Se o acesso veio do
+  detalhe do item ou da URL direta, o botão retorna para o detalhe do item.
+- A tela "Histórico do item" é somente leitura e tem os blocos "Retiradas" e
+  "Alterações".
+- Bloco "Retiradas": mostra, para cada retirada, a matrícula do retirante em
+  `matricula_retirante`, o servidor que entregou em `id_usuario_sadi`, a data e
+  a hora em `data_hora_retirada` e a situação da solicitacao_retirada em
+  `status_solicitacao` (por exemplo, "CONCLUIDA").
+- Bloco "Alterações": mostra, de `historico_alteracao` pelo `id_objeto`, o campo
+  alterado (`campo_alterado`), o valor anterior (`valor_anterior`), o valor novo
+  (`valor_novo`), o usuário (`id_usuario`) e a data/hora (`data_hora`), da mais
+  recente para a mais antiga.
 - Se não houver retirada, mostrar: "Nenhuma retirada registrada para este item."
+- A COMUNIDADE não vê o botão "Ver histórico" e, se forçar o endereço, recebe a
+  mensagem "Você não tem permissão para acessar esta tela.".
+- Sem login, mostrar: "Entre no sistema para continuar.".
+- O histórico não pode ser alterado nem apagado.
 
 ## Editar objeto (F07)
 

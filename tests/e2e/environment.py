@@ -1,3 +1,4 @@
+import importlib
 import os
 import shutil
 import threading
@@ -5,6 +6,7 @@ from wsgiref.simple_server import make_server
 
 import django
 from django.core.management import call_command
+from django.db import connection
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
@@ -28,9 +30,23 @@ def before_all(context):
     context.browser = context.playwright.chromium.launch(headless=True)
 
 
+def _preparar_banco():
+    # RN16 - a limpeza entre cenários suspende os gatilhos e os recria em seguida
+    gatilhos = importlib.import_module(
+        "src.infrastructure.migrations.0006_gatilhos_imutabilidade_historico"
+    )
+    with connection.cursor() as cursor:
+        gatilhos.remover_gatilhos(cursor)
+    try:
+        call_command("flush", verbosity=0, interactive=False)
+        call_command("migrate", verbosity=0, run_syncdb=True)
+    finally:
+        with connection.cursor() as cursor:
+            gatilhos.criar_gatilhos(cursor)
+
+
 def before_scenario(context, scenario):
-    call_command("flush", verbosity=0, interactive=False)
-    call_command("migrate", verbosity=0, run_syncdb=True)
+    _preparar_banco()
     context.page = context.browser.new_page()
 
 

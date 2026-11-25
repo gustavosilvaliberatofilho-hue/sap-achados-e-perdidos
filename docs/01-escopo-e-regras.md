@@ -122,18 +122,32 @@ Toda implementação deve referenciar a RN em comentário.
   e a autorização da retirada são decisão do `ADMIN_SADI`.
 
 ### Histórico
-- **RN13** — O histórico mantém, para cada retirada, o responsável e as
-  informações relacionadas.
-- **RN14** — O histórico de um item só é consultado pelo `ADMIN_SADI` e
-  refere-se a itens `RETIRADO`.
+- **RN13** — O histórico mantém, para cada retirada, a matrícula do retirante em
+  `retirada.matricula_retirante`, o servidor que entregou em
+  `retirada.id_usuario_sadi`, a data e a hora em `retirada.data_hora_retirada` e
+  a situação da solicitação ligada por `retirada.id_solicitacao`, em
+  `solicitacao_retirada.status_solicitacao` (por exemplo, `CONCLUIDA`).
+- **RN14** — O histórico de retiradas de um item só é consultado pelo
+  `ADMIN_SADI` e refere-se a itens `RETIRADO`. A tela "Histórico do item" é
+  somente leitura, com os blocos "Retiradas" e "Alterações", e é aberta pelo
+  botão "Ver histórico" no detalhe do item pelos botões Início →
+  "Consultar itens" → detalhe → "Ver histórico". O botão aparece somente para o
+  `ADMIN_SADI`; a COMUNIDADE não o vê e é bloqueada no servidor mesmo forçando o
+  endereço, com "Você não tem permissão para acessar esta tela.". Sem login, o
+  sistema mostra "Entre no sistema para continuar.". Item sem retirada mostra
+  "Nenhuma retirada registrada para este item.".
 
 ### Edição
 - **RN15** — O `ADMIN_SADI` pode corrigir ou complementar os dados de um objeto.
 
 ### Auditoria
-- **RN16** — Toda alteração nos dados de objetos e de retiradas gera um registro
-  com usuário, data, hora e o que foi alterado. Esse registro não pode ser
-  alterado nem apagado.
+- **RN16** — Toda alteração nos dados de objetos e de retiradas gera em
+  `historico_alteracao` um registro com `campo_alterado`, `valor_anterior`,
+  `valor_novo`, `id_usuario`, `id_objeto` e `data_hora`. Esse registro não pode
+  ser alterado nem apagado: nenhuma funcionalidade oferece edição ou exclusão,
+  e `UPDATE` e `DELETE` em `historico_alteracao` falham nos gatilhos de
+  imutabilidade do contrato em `docs/database-schema.sql`. A consulta exibe o
+  registro somente para leitura, da mais recente para a mais antiga.
 
 ### Segurança e qualidade
 - **RN17** — Dados de objetos e retiradas ficam armazenados com proteção contra

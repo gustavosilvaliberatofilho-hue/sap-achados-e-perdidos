@@ -1,0 +1,74 @@
+{% extends "autenticacao/base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4">Histórico do item</h1>
+    <p>Item: <strong>{{ item.descricao }}</strong></p>
+    <p>Somente leitura. Este histórico não pode ser alterado nem apagado.</p>
+
+    <section id="bloco-retiradas" class="mb-4">
+      <h2 class="h5">Retiradas</h2>
+      {% if retiradas %}
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>matricula_retirante</th>
+                <th>id_usuario_sadi</th>
+                <th>data_hora_retirada</th>
+                <th>status_solicitacao</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for retirada in retiradas %}
+                <tr>
+                  <td>{{ retirada.matricula_retirante }}</td>
+                  <td>{{ retirada.id_usuario_sadi }} ({{ retirada.nome_usuario_sadi }})</td>
+                  <td>{{ retirada.data_hora_retirada }}</td>
+                  <td>{{ retirada.status_solicitacao }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p id="sem-retiradas">{{ mensagem_sem_retirada }}</p>
+      {% endif %}
+    </section>
+
+    <section id="bloco-alteracoes">
+      <h2 class="h5">Alterações</h2>
+      {% if alteracoes %}
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>campo_alterado</th>
+                <th>valor_anterior</th>
+                <th>valor_novo</th>
+                <th>id_usuario</th>
+                <th>data_hora</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for alteracao in alteracoes %}
+                <tr>
+                  <td>{{ alteracao.campo_alterado }}</td>
+                  <td>{{ alteracao.valor_anterior }}</td>
+                  <td>{{ alteracao.valor_novo }}</td>
+                  <td>{{ alteracao.id_usuario }} ({{ alteracao.nome_usuario }})</td>
+                  <td>{{ alteracao.data_hora }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>Nenhuma alteração registrada para este item.</p>
+      {% endif %}
+    </section>
+
+    <a href="{{ voltar_url }}" class="btn btn-outline-secondary" id="botao-voltar-historico">Voltar</a>
+  </div>
+</div>
+{% endblock %}

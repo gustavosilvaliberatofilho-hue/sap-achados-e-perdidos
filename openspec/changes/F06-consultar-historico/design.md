@@ -1,9 +1,25 @@
 # Design: F06 — Consultar Histórico
 
 ## Decisões
-- **Imutabilidade garantida no banco:** Os triggers `trg_historico_sem_update` e `trg_historico_sem_delete` no SQLite impedem qualquer adulteração ou remoção do histórico (`RN12`)[cite: 10].
-- **Privacidade dos dados:** A matrícula e os dados do retirante ficam restritos ao perfil `ADMIN_SADI` (`RN09`)[cite: 10].
+- **Botão na tela Início:** "Consultar histórico" fica ao lado de "Registros pendentes" e aparece somente para `ADMIN_SADI`. A COMUNIDADE não vê o botão e o servidor nega o endereço da tela geral com "Você não tem permissão para acessar esta tela." (RN03, RN14).
+- **Tela geral de histórico:** "Consultar histórico" é somente leitura e lista os itens com pelo menos um registro em `historico_alteracao`, em qualquer situação, inclusive `RECUSADO` e `RETIRADO`. A ordenação usa a maior `data_hora` de `historico_alteracao` de cada item, da mais recente para a mais antiga; itens sem alteração não aparecem (RN14, RN16, RN18).
+- **Pesquisa:** a tela geral oferece um campo para pesquisar pelo nome/descrição do objeto (`objeto.descricao`), sem oferecer edição, exclusão ou salvamento de dados (RN14, RN18).
+- **Histórico individual:** cada item da lista geral abre a tela "Histórico do item" com os blocos "Retiradas" e "Alterações" e com `?origem=historico`. O botão "Ver histórico" continua no detalhe do item, mantendo o caminho Início → "Consultar itens" → detalhe do item → "Ver histórico" (RN03, RN14).
+- **Retorno contextual:** o botão "Voltar" da tela "Histórico do item" usa um marcador seguro no servidor. Somente `origem=historico` leva à tela geral "Consultar histórico"; ausência do parâmetro, valor diferente ou endereço externo levam ao detalhe do item. A view monta o destino com `reverse`, nunca com valor bruto da URL, evitando open redirect (RN14, RN18).
+- **Acesso e navegação:** o botão "Ver histórico" fica no detalhe do item e aparece somente para `ADMIN_SADI`. O caminho de uso normal é Início → "Consultar itens" → detalhe do item → "Ver histórico", sem abrir endereço direto. A COMUNIDADE não vê o botão e o servidor nega o acesso forçado pelo endereço com "Você não tem permissão para acessar esta tela."; sem login, "Entre no sistema para continuar." (RN03, RN14).
+- **Tela somente leitura:** "Histórico do item" organiza a consulta em dois blocos, "Retiradas" e "Alterações", sem formulário, botão de salvar ou ação de excluir (RN13, RN14, RN16).
+- **Nomes do contrato:** o bloco "Retiradas" lê `retirada.matricula_retirante`, `retirada.id_usuario_sadi`, `retirada.data_hora_retirada` e `solicitacao_retirada.status_solicitacao` da solicitação ligada por `retirada.id_solicitacao`. Quando o item não tem retirada, a tela mostra "Nenhuma retirada registrada para este item." (RN13, RN14).
+- **Trilha de alterações:** o bloco "Alterações" filtra `historico_alteracao` pelo `id_objeto`, exibe `campo_alterado`, `valor_anterior`, `valor_novo`, `id_usuario` e `data_hora`, ordenados da mais recente para a mais antiga. Nenhuma ação da aplicação edita ou apaga esses registros (RN16).
+- **Imutabilidade no banco:** `docs/database-schema.sql` define `trg_historico_sem_update` e `trg_historico_sem_delete`, que abortam `UPDATE` e `DELETE` em `historico_alteracao`. Antes de implementar, verificar se as migrações do Django recriam os gatilhos; se não recriarem, criar uma migração com gatilhos equivalentes, sem alterar o contrato, e um teste que prove que as duas operações falham (RN16).
+
+## Cobertura de testes
+- Unitários: permissão de `ADMIN_SADI` e bloqueio da COMUNIDADE, montagem dos blocos "Retiradas" e "Alterações", mensagem de item sem retirada, ordenação, regra de imutabilidade, botão da tela Início, seleção e ordenação dos itens da tela geral, pesquisa e abertura do histórico individual pela lista (RN03, RN13, RN14, RN16, RN18).
+- Integração: rota da tela individual e da tela geral, bloqueio no servidor inclusive com endereço forçado, mensagens de login e permissão, campos exibidos, pesquisa por descrição, falha de `UPDATE` e `DELETE` em `historico_alteracao`, ausência de ações de alteração nas duas telas e destino do botão "Voltar" para `origem=historico`, ausência do parâmetro e origem inválida (RN03, RN13, RN14, RN16, RN18).
+- Ponta a ponta: todos os cenários de `tests/e2e/features/F06-consultar-historico.feature`, inclusive os cenários do ajuste aprovado e do retorno contextual do botão "Voltar", reaproveitando os passos de login de F01 a F05 e navegando pelos botões a partir da tela Início (RN03, RN13, RN14, RN16, RN18).
 
 ## Riscos e Alternativas
-- **Risco:** Crescimento da lista de histórico dificultar a localização de uma entrega antiga (`RN11`)[cite: 10].
-- **Mitigação:** Permitir filtro por objeto ou matrícula do retirante usando os índices `idx_retirada_mat` e `idx_historico_obj`.
+- **Risco:** a lista geral mostrar só itens `RETIRADO` e omitir itens `RECUSADO` ou em outra situação. **Mitigação:** selecionar pela existência de `historico_alteracao`, sem filtro por situação, e ordenar pela última modificação (RN14, RN16).
+- **Risco:** a COMUNIDADE acessar o histórico forçando o endereço. **Mitigação:** exigir `ADMIN_SADI` na rota e não oferecer o botão a outros perfis (RN03, RN14).
+- **Risco:** o histórico parecer editável ou ser alterado pela aplicação. **Mitigação:** manter a tela somente leitura e os gatilhos do banco, com verificação das migrações do Django e teste de `UPDATE`/`DELETE` (RN16).
+- **Risco:** exibir campos com nomes diferentes do contrato. **Mitigação:** usar somente `matricula_retirante`, `id_usuario_sadi`, `data_hora_retirada`, `id_solicitacao` e `status_solicitacao` nas consultas e na interface (RN13).
+- **Risco:** a migração automática do Django não recriar os gatilhos e deixar o histórico modificável. **Mitigação:** tarefa explícita de verificação e criação de migração equivalente, com teste que prova a falha das duas operações (RN16).

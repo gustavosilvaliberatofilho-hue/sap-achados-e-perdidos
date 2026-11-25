@@ -37,6 +37,9 @@
     {% if mostrar_botao_devolucao %}
       <a href="{% url 'formulario_devolucao' item.id_objeto %}" class="btn btn-outline-primary" id="botao-registrar-devolucao">Registrar devolução</a>
     {% endif %}
+    {% if mostrar_botao_historico %}
+      <a href="{% url 'historico_item' item.id_objeto %}" class="btn btn-outline-primary" id="botao-ver-historico">Ver histórico</a>
+    {% endif %}
     <a href="{% url 'consulta_itens' %}" class="btn btn-outline-secondary">Voltar</a>
   </div>
 </div>

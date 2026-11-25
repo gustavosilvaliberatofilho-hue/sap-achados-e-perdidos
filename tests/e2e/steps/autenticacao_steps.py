@@ -48,6 +48,7 @@ def step_usuario_inativo(context, matricula, senha):
 
 
 @given('que Gustavo entrou no sistema com perfil "{perfil}"')
+@given('Gustavo entrou no sistema com perfil "{perfil}"')
 def step_gustavo_logado(context, perfil):
     criar_usuario("2025101001", "Senha@123", perfil, ativo=True, nome="Gustavo")
     context.page.goto(f"{context.base_url}/")

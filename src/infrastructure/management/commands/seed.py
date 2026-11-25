@@ -192,8 +192,8 @@ class Command(BaseCommand):
 
             dias = DIAS_SOLICITACAO_SEED.get(dados["descricao"])
             if dias is not None:
-                # RN10, RN16 - um histórico por item, recalculado a cada execução
-                HistoricoAlteracao.objects.update_or_create(
+                # RN10, RN16 - um histórico por item, gravado uma única vez para não alterar a auditoria
+                HistoricoAlteracao.objects.get_or_create(
                     objeto=objeto,
                     campo_alterado="status_atual",
                     valor_novo="SOLICITADO",

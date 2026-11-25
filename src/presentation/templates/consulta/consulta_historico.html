@@ -1,0 +1,50 @@
+{% extends "autenticacao/base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4" id="titulo-consulta-historico">Consultar histórico</h1>
+    <p>Somente leitura. Escolha um item para abrir o histórico detalhado.</p>
+
+    <form method="get" class="mb-3" role="search">
+      <label for="campo-pesquisa-historico" class="form-label">Pesquisar pelo nome do objeto</label>
+      <div class="input-group">
+        <input type="search" id="campo-pesquisa-historico" name="q" value="{{ termo }}" class="form-control" placeholder="Descrição do objeto">
+        <button type="submit" class="btn btn-primary" id="botao-pesquisar-historico">Pesquisar</button>
+      </div>
+    </form>
+
+    <div id="lista-historico-geral">
+      {% if itens %}
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Objeto</th>
+                <th>Situação</th>
+                <th>Última alteração</th>
+                <th>Histórico</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in itens %}
+                <tr>
+                  <td>{{ item.descricao }}</td>
+                  <td>{{ item.situacao }}</td>
+                  <td>{{ item.data_hora_ultima_alteracao }}</td>
+                  <td>
+                    <a href="{% url 'historico_item' item.id_objeto %}?origem=historico" class="btn btn-outline-primary btn-sm" id="link-historico-{{ item.id_objeto }}">Ver histórico</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p id="sem-itens-historico">Nenhum item com histórico encontrado.</p>
+      {% endif %}
+    </div>
+
+    <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Voltar</a>
+  </div>
+</div>
+{% endblock %}

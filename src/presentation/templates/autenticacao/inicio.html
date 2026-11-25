@@ -5,11 +5,12 @@
     <h1 class="h4">Início</h1>
     <p>Você entrou no sistema.</p>
     <p>Perfil: <strong id="perfil-usuario">{{ perfil }}</strong></p>
-    <div class="mb-3">
+    <div class="mb-3" id="botoes-inicio">
       <a href="{% url 'consulta_itens' %}" class="btn btn-primary">Consultar itens</a>
       <a href="{% url 'registrar_objeto' %}" class="btn btn-primary" role="button">Registrar objeto</a>
       {% if perfil == "ADMIN_SADI" %}
-        <a href="{% url 'registros_pendentes' %}" class="btn btn-outline-primary" role="button">Registros pendentes</a>
+        <a href="{% url 'registros_pendentes' %}" class="btn btn-outline-primary" role="button" id="botao-registros-pendentes">Registros pendentes</a>
+        <a href="{% url 'consulta_historico_geral' %}" class="btn btn-outline-primary" role="button" id="botao-consultar-historico">Consultar histórico</a>
       {% endif %}
     </div>
     <form method="post" action="{% url 'sair' %}">

@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from src.application.alteracao_situacao import alterar_situacao
 from src.application.autenticacao import entrar, sair
+from src.application.consulta_historico import consultar_historico, listar_itens_com_historico
 from src.application.consulta_itens import buscar_itens, listar_itens, obter_detalhe_item
 from src.application.devolucao import (
     obter_item_para_devolucao,
@@ -23,6 +25,11 @@ from src.domain.alteracao_situacao import (
     opcoes_situacao,
 )
 from src.domain.autenticacao import CredenciaisInvalidas, PermissaoNegada, UsuarioInativo
+from src.domain.consulta_historico import (
+    DESTINO_VOLTAR_GERAL,
+    destino_voltar_historico,
+    pode_consultar_historico,
+)
 from src.domain.consulta_itens import (
     permite_busca_por_local,
     permite_filtro_situacao,
@@ -117,10 +124,46 @@ def detalhe_item_view(request, id_objeto):
             "perfil": perfil,
             "mostrar_local": pode_ver_local(perfil),
             "mostrar_botao_devolucao": pode_registrar_devolucao(perfil, item["status_atual"]),
+            "mostrar_botao_historico": pode_consultar_historico(perfil),
             "mostrar_botao_alterar_situacao": bool(opcoes),
             "opcoes_situacao": opcoes,
             "alerta_solicitado": item["alerta_solicitado"],
         },
+    )
+
+
+@admin_sadi_obrigatorio
+def historico_geral_view(request):
+    # RN01, RN03, RN14, RN16 - rota protegida e tela geral somente leitura
+    termo = request.GET.get("q", "").strip()
+    return render(
+        request,
+        "consulta/consulta_historico.html",
+        {
+            "itens": listar_itens_com_historico(request.user.perfil.nome, termo),
+            "termo": termo,
+        },
+    )
+
+
+def _url_voltar_historico(request, id_objeto):
+    # RN14, RN18 - apenas o marcador conhecido define o destino; nunca usar valor bruto da URL
+    if destino_voltar_historico(request.GET.get("origem")) == DESTINO_VOLTAR_GERAL:
+        return reverse("consulta_historico_geral")
+    return reverse("detalhe_item", args=[id_objeto])
+
+
+@admin_sadi_obrigatorio
+def historico_item_view(request, id_objeto):
+    # RN01, RN03, RN14 - rota protegida no servidor, inclusive com endereço forçado
+    try:
+        historico = consultar_historico(id_objeto, request.user.perfil.nome)
+    except Objeto.DoesNotExist as erro:
+        raise Http404 from erro
+    return render(
+        request,
+        "consulta/historico_item.html",
+        {**historico, "voltar_url": _url_voltar_historico(request, id_objeto)},
     )
 
 
