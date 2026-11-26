@@ -1,18 +1,22 @@
 import pytest
 
 from src.domain.registro_objeto import (
+    LIMITE_NOME_OBJETO,
     MENSAGEM_CAMPOS_OBRIGATORIOS,
     MENSAGEM_FOTO_OBRIGATORIA,
+    MENSAGEM_NOME_OBJETO_LIMITE,
     SITUACAO_DISPONIVEL,
     SITUACAO_PENDENTE,
     DadosRegistroInvalidos,
     FotoObrigatoria,
+    NomeObjetoMuitoLongo,
     alteracoes_da_confirmacao,
     id_validador_inicial,
     pode_confirmar_registro,
     situacao_inicial,
     validar_campos_obrigatorios,
     validar_foto,
+    validar_tamanho_nome_objeto,
 )
 
 
@@ -43,6 +47,18 @@ def test_local_deve_ser_um_dos_locais_cadastrados():
 def test_campos_validos():
     # RN04, RN10 - ver docs/01-escopo-e-regras.md
     validar_campos_obrigatorios("Estojo preto", "2026-10-08", 2, LOCAIS_CADASTRADOS)
+
+
+def test_nome_objeto_aceita_limite_de_caracteres():
+    # RN04 - ver docs/01-escopo-e-regras.md
+    validar_tamanho_nome_objeto("N" * LIMITE_NOME_OBJETO)
+
+
+def test_nome_objeto_acima_do_limite_e_bloqueado():
+    # RN04 - ver docs/01-escopo-e-regras.md
+    with pytest.raises(NomeObjetoMuitoLongo) as erro:
+        validar_tamanho_nome_objeto("N" * (LIMITE_NOME_OBJETO + 1))
+    assert erro.value.mensagem == MENSAGEM_NOME_OBJETO_LIMITE
 
 
 @pytest.mark.parametrize("caminho_foto", ["", None, "   "])

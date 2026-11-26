@@ -6,8 +6,9 @@
     <form method="post" enctype="multipart/form-data" novalidate class="formulario-registro">
       {% csrf_token %}
       <div class="mb-3 campo-texto">
-        <label for="descricao" class="form-label">Descrição</label>
-        <input id="descricao" name="descricao" class="form-control" value="{{ descricao }}">
+        <label for="descricao" class="form-label">Nome do Objeto</label>
+        <input id="descricao" name="descricao" class="form-control" maxlength="150" aria-describedby="descricao-ajuda" value="{{ descricao }}">
+        <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
       </div>
       <div class="mb-3 campo-texto">
         <label for="id_local" class="form-label">Local</label>

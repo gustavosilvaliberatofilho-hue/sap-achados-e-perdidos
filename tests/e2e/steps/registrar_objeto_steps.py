@@ -58,6 +58,40 @@ def step_registra_objeto_com_foto(context, descricao, local, data, nome_foto):
     context.page.wait_for_url(f"{context.base_url}/inicio/")
 
 
+@when("ele abre o formulário de registro de objeto")
+def step_abre_formulario_registro(context):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    abrir_formulario(context)
+
+
+@then('o campo "Nome do Objeto" permite no máximo 150 caracteres')
+def step_campo_nome_objeto_limite(context):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    campo = context.page.get_by_label("Nome do Objeto", exact=True)
+    assert campo.is_visible()
+    assert campo.get_attribute("maxlength") == "150"
+
+
+@then('a ajuda "Até 150 caracteres." fica visível')
+def step_ajuda_nome_objeto_visivel(context):
+    # RN04, RN18 - ver docs/01-escopo-e-regras.md
+    assert context.page.get_by_text("Até 150 caracteres.", exact=True).is_visible()
+
+
+@when("ele tenta registrar um objeto com nome de 151 caracteres")
+def step_registra_nome_objeto_longo(context):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    Local.objects.get_or_create(nome="Sala 12")
+    abrir_formulario(context)
+    context.page.eval_on_selector(
+        "#descricao", "(element) => { element.value = 'N'.repeat(151); }"
+    )
+    context.page.select_option("#id_local", label="Sala 12")
+    context.page.fill("#data_encontrado", "2026-10-08")
+    context.page.set_input_files("#foto", str(criar_foto(context, "nome-longo.jpg")))
+    context.page.click("button[type='submit']")
+
+
 @when("ele tenta registrar um objeto encontrado sem informar a descrição ou o local")
 def step_registra_sem_campos_obrigatorios(context):
     # RN04 - ver docs/01-escopo-e-regras.md

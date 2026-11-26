@@ -30,7 +30,7 @@ The system SHALL organizar o conteúdo em uma coluna quando a largura da janela 
 
 #### Scenario: Registrar objeto no celular (F03-registrar-objeto.feature)
 - **WHEN** uma pessoa autenticada abre o formulário de registro com largura de 390px
-- **THEN** os campos "Descrição", "Local", "Data" e "Foto do objeto" aparecem em coluna única
+- **THEN** os campos "Nome do Objeto", "Local", "Data" e "Foto do objeto" aparecem em coluna única
 - **AND** o botão "Registrar objeto" continua disponível ao final do formulário
 
 ### Requirement: Adaptação para computador, inclusive no modo "Para computador" (F01–F07, RN18)

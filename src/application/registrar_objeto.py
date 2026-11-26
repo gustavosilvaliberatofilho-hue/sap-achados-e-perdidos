@@ -12,6 +12,7 @@ from src.domain.registro_objeto import (
     pode_confirmar_registro,
     situacao_inicial,
     validar_campos_obrigatorios,
+    validar_tamanho_nome_objeto,
 )
 from src.infrastructure.armazenamento import salvar_foto
 from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto
@@ -31,6 +32,8 @@ def registrar_objeto(
     data_encontrado = (data_encontrado or "").strip()
     locais_cadastrados = list(Local.objects.values_list("id_local", flat=True))
     validar_campos_obrigatorios(descricao, data_encontrado, id_local, locais_cadastrados)
+    # RN04 - o nome do objeto aceita no máximo 150 caracteres
+    validar_tamanho_nome_objeto(descricao)
 
     if arquivo_foto is None or not getattr(arquivo_foto, "name", ""):
         # RN04 - ver docs/01-escopo-e-regras.md

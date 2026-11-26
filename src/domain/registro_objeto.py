@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 MENSAGEM_CAMPOS_OBRIGATORIOS = "Preencha a descrição, o local e a data."
 MENSAGEM_FOTO_OBRIGATORIA = "Adicione uma foto do objeto."
+MENSAGEM_NOME_OBJETO_LIMITE = "O nome do objeto deve ter no máximo 150 caracteres."
+
+LIMITE_NOME_OBJETO = 150
 
 SITUACAO_PENDENTE = "PENDENTE_CONFIRMACAO"
 SITUACAO_DISPONIVEL = "DISPONIVEL"
@@ -28,6 +31,11 @@ class FotoObrigatoria(ErroRegistroObjeto):
 class FotoInvalida(FotoObrigatoria):
     # RN04 - ver docs/01-escopo-e-regras.md
     pass
+
+
+class NomeObjetoMuitoLongo(ErroRegistroObjeto):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    mensagem = MENSAGEM_NOME_OBJETO_LIMITE
 
 
 class RegistroNaoPendente(ErroRegistroObjeto):
@@ -58,6 +66,12 @@ def validar_campos_obrigatorios(
         raise DadosRegistroInvalidos()
     if id_local is None or id_local not in set(locais_cadastrados):
         raise DadosRegistroInvalidos()
+
+
+def validar_tamanho_nome_objeto(descricao: str) -> None:
+    # RN04 - o nome do objeto é a descrição curta exibida no detalhe (RN08)
+    if len(descricao.strip()) > LIMITE_NOME_OBJETO:
+        raise NomeObjetoMuitoLongo()
 
 
 def validar_foto(caminho_arquivo: str | None) -> None:

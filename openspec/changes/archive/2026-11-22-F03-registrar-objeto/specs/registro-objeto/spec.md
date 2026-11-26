@@ -16,6 +16,19 @@ The system SHALL registrar um objeto encontrado com descrição, data em que foi
 - **WHEN** o usuário tenta registrar um objeto sem foto
 - **THEN** o sistema bloqueia o salvamento e mostra "Adicione uma foto do objeto."
 
+### Requirement: Nome do Objeto com até 150 caracteres (F03, RN04, RN18)
+
+O formulário "Novo registro" SHALL apresentar o campo `descricao` com o rótulo "Nome do Objeto", `maxlength="150"` e a ajuda visual "Até 150 caracteres.". O servidor SHALL rejeitar nomes com mais de 150 caracteres com a mensagem "O nome do objeto deve ter no máximo 150 caracteres.", sem gravar objeto nem mídia (RN04).
+
+#### Scenario: Limite visível no formulário de registro
+- **WHEN** uma pessoa autenticada abre a tela "Novo registro"
+- **THEN** o campo "Nome do Objeto" informa `maxlength="150"` e mostra "Até 150 caracteres."
+
+#### Scenario: Nome do Objeto acima do limite
+- **WHEN** uma pessoa envia um registro com mais de 150 caracteres no nome do objeto
+- **THEN** o sistema mostra "O nome do objeto deve ter no máximo 150 caracteres."
+- **AND** nenhum objeto e nenhuma mídia são gravados
+
 ### Requirement: Contrato de dados do registro (F03, RN04)
 O registro SHALL gravar em `objeto` os campos `descricao`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e SHALL gravar em `midia` uma mídia do tipo `FOTO` com `id_objeto` e `caminho_arquivo`.
 

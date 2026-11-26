@@ -6,6 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 
+from src.domain.registro_objeto import LIMITE_NOME_OBJETO
 from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto
 
 
@@ -87,6 +88,9 @@ def test_formulario_oferece_locais_cadastrados(client, request, perfil, local_re
     assert "Sala 12" in conteudo
     assert "Pátio Central" in conteudo
     assert 'id="foto"' in conteudo
+    assert "Nome do Objeto" in conteudo
+    assert 'maxlength="150"' in conteudo
+    assert "Até 150 caracteres." in conteudo
     assert "Registrar objeto" in conteudo
 
 
@@ -143,6 +147,39 @@ def test_campos_obrigatorios_bloqueiam_salvamento(
 
     assert resposta.status_code == 200
     assert "Preencha a descrição, o local e a data." in resposta.content.decode()
+    assert not Objeto.objects.exists()
+    assert not Midia.objects.exists()
+
+
+@pytest.mark.django_db
+def test_nome_objeto_no_limite_e_aceito(
+    client, usuario_comunidade, local_registro, media_root
+):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    client.force_login(usuario_comunidade)
+    dados = dados_registro(local_registro)
+    nome = "N" * LIMITE_NOME_OBJETO
+    dados["descricao"] = nome
+
+    resposta = client.post(reverse("registrar_objeto"), dados)
+
+    assert resposta.status_code == 302
+    assert Objeto.objects.filter(descricao=nome).exists()
+
+
+@pytest.mark.django_db
+def test_nome_objeto_acima_do_limite_bloqueia_salvamento(
+    client, usuario_comunidade, local_registro, media_root
+):
+    # RN04 - ver docs/01-escopo-e-regras.md
+    client.force_login(usuario_comunidade)
+    dados = dados_registro(local_registro)
+    dados["descricao"] = "N" * (LIMITE_NOME_OBJETO + 1)
+
+    resposta = client.post(reverse("registrar_objeto"), dados)
+
+    assert resposta.status_code == 200
+    assert "O nome do objeto deve ter no máximo 150 caracteres." in resposta.content.decode()
     assert not Objeto.objects.exists()
     assert not Midia.objects.exists()
 

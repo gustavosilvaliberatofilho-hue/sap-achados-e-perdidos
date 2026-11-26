@@ -78,7 +78,7 @@ estiverem disponíveis; este documento não inventa valores numéricos.
 | Detalhe do item | `detalhe_item` → `/itens/<id>/` (`consulta/detalhe_item.html`) | Foto, "Nome do Objeto", data e situação em coluna; ações uma abaixo da outra | Foto em uma coluna e informações/ações em outra; rótulo "Descrição" e "Local encontrado" apenas para `ADMIN_SADI` (RN08) |
 | Painel SADI | `inicio` → `/inicio/` com `#botao-registros-pendentes` e `#botao-consultar-historico` | Indicadores e atalhos empilhados | Indicadores em grade e atalhos lado a lado, mantendo a ordem dos botões |
 | Gerenciar itens | `registros_pendentes` → `/registros-pendentes/` e `consulta_historico_geral` → `/consultar-historico/` | Um cartão por registro; botões "Confirmar registro" e "Recusar registro" no mesmo cartão; histórico em tabela rolável | Cartões em grade; tabelas com colunas legíveis e cabeçalhos claros |
-| Registrar item | `registrar_objeto` → `/registrar-objeto/` (`registro/novo_registro.html`) | Campos "Descrição", "Local", "Data", "Foto do objeto" em coluna; botão "Registrar objeto" no fim | Formulário em duas colunas: dados textuais à esquerda, foto e ajuda à direita |
+| Registrar item | `registrar_objeto` → `/registrar-objeto/` (`registro/novo_registro.html`) | Campos "Nome do Objeto", "Local", "Data", "Foto do objeto" em coluna; botão "Registrar objeto" no fim | Formulário em duas colunas: dados textuais à esquerda, foto e ajuda à direita |
 | Agendamento | Fluxo de devolução: `formulario_devolucao`, `confirmar_devolucao`, `devolucao_concluida` (`devolucao/*.html`) | Etapas em coluna: item, "Matrícula da pessoa responsável pela retirada", aviso e confirmação | Item e resumo em uma coluna; matrícula, aviso e confirmação em outra |
 | Editar objeto (F07) | `editar_objeto` → `/itens/<id>/editar/` (`registro/editar_objeto.html`) | Formulário em coluna; local apenas informado, sem campo editável | Formulário em duas colunas; `#local-atual` permanece somente leitura (RN15) |
 | Histórico do item (F06) | `historico_item` → `/itens/<id>/historico/` (`consulta/historico_item.html`) | Blocos "Retiradas" e "Alterações" empilhados, tabelas roláveis | Blocos lado a lado; colunas "Retiradas" e "Alterações" legíveis sem rolagem horizontal |
@@ -125,10 +125,11 @@ A mudança é somente de apresentação. Devem permanecer intactos:
   formulários `method="get"` na consulta de histórico e ausência de formulário
   `method="post"` nas telas somente leitura.
 - Textos exatos dos testes, incluindo "Nome do Objeto", "Descrição",
-  "Busca por descrição", "Busca por descrição ou local", "Local encontrado",
-  "Nenhum item encontrado.", "Registrar objeto", "Confirmar registro",
-  "Recusar registro", "Registrar devolução", "Alterar situação", "Ver histórico",
-  "Salvar alterações" e todas as mensagens de erro e sucesso.
+  "Até 150 caracteres.", "Busca por descrição", "Busca por descrição ou local",
+  "Local encontrado", "Nenhum item encontrado.", "Registrar objeto",
+  "Confirmar registro", "Recusar registro", "Registrar devolução",
+  "Alterar situação", "Ver histórico", "Salvar alterações" e todas as mensagens
+  de erro e sucesso.
 - Permissões e visibilidade: comunidade vê apenas itens "Disponível", sem local,
   sem campo "Descrição" e sem ações do SADI; `ADMIN_SADI` vê local, observações e
   ações permitidas. O campo "Descrição" com observações detalhadas aparece só

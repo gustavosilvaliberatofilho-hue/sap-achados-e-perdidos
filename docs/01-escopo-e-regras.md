@@ -49,7 +49,8 @@ Toda implementação deve referenciar a RN em comentário.
 
 ### Cadastro de objetos
 - **RN04** — Um objeto encontrado deve ser registrado com descrição, local, data
-  e foto.
+  e foto. No cadastro, a descrição curta é apresentada como "Nome do Objeto" e
+  aceita no máximo 150 caracteres.
 - **RN05** — Um registro feito pela comunidade só passa a constar como
   `DISPONIVEL` após confirmação do `ADMIN_SADI`; até lá fica `PENDENTE_CONFIRMACAO`.
   Pela tela de status da F05, o `ADMIN_SADI` pode confirmar o registro

@@ -23,6 +23,18 @@ Funcionalidade: Registrar objeto encontrado no campus
     Então o sistema não permite salvar o registro
     E mostra a mensagem "Preencha a descrição, o local e a data."
 
+  Cenário: Nome do objeto com limite de 150 caracteres (R04)
+    Dado que Gustavo entrou no sistema com perfil "COMUNIDADE"
+    Quando ele abre o formulário de registro de objeto
+    Então o campo "Nome do Objeto" permite no máximo 150 caracteres
+    E a ajuda "Até 150 caracteres." fica visível
+
+  Cenário: Nome do objeto acima de 150 caracteres é bloqueado (R04)
+    Dado que Gustavo entrou no sistema com perfil "COMUNIDADE"
+    Quando ele tenta registrar um objeto com nome de 151 caracteres
+    Então o sistema não permite salvar o registro
+    E mostra a mensagem "O nome do objeto deve ter no máximo 150 caracteres."
+
   Cenário: Registro sem foto é bloqueado (R04)
     Dado que um usuário entrou no sistema
     Quando ele tenta registrar um objeto encontrado sem foto

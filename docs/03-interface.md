@@ -66,7 +66,8 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ### Novo registro (comunidade acadêmica e SADI)
 
-- Campo de descrição.
+- Campo "Nome do Objeto" (descrição curta), com até 150 caracteres e ajuda
+  visual discreta.
 - Campo de local onde o objeto foi encontrado.
 - Campo de data.
 - Campo para enviar a foto do objeto.
@@ -79,6 +80,7 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 | Situação | Mensagem |
 | --- | --- |
 | Campo obrigatório vazio | "Preencha a descrição, o local e a data." |
+| Nome do Objeto com mais de 150 caracteres | "O nome do objeto deve ter no máximo 150 caracteres." |
 | Sem foto | "Adicione uma foto do objeto." |
 
 ### Registros pendentes (SADI)
