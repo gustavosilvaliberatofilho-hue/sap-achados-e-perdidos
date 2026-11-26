@@ -1,6 +1,6 @@
 {% extends "autenticacao/base.html" %}
 {% block content %}
-<div class="card shadow-sm">
+<div class="card shadow-sm cartao-pagina">
   <div class="card-body">
     <h1 class="h4" id="titulo-consulta-historico">Consultar histórico</h1>
     <p>Somente leitura. Escolha um item para abrir o histórico detalhado.</p>
@@ -30,7 +30,7 @@
                 <tr>
                   <td>{{ item.descricao }}</td>
                   <td>{{ item.situacao }}</td>
-                  <td>{{ item.data_hora_ultima_alteracao }}</td>
+                  <td class="texto-data">{{ item.data_hora_ultima_alteracao }}</td>
                   <td>
                     <a href="{% url 'historico_item' item.id_objeto %}?origem=historico" class="btn btn-outline-primary btn-sm" id="link-historico-{{ item.id_objeto }}">Ver histórico</a>
                   </td>

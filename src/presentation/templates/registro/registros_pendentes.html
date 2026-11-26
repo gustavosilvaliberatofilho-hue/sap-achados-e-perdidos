@@ -1,26 +1,26 @@
 {% extends "autenticacao/base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="cabecalho-pagina d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">Registros pendentes</h1>
   <a href="{% url 'inicio' %}" class="btn btn-outline-secondary btn-sm">Início</a>
 </div>
 
 {% for registro in registros %}
-  <article class="card mb-3">
-    <div class="card-body row align-items-center">
+  <article class="card mb-3 cartao-pendente">
+    <div class="card-body row g-3 align-items-center">
       <div class="col-md-3">
         {% if registro.foto %}
-          <img src="{{ registro.foto }}" alt="Foto do objeto {{ registro.descricao }}" class="img-fluid" style="max-height:140px;">
+          <img src="{{ registro.foto }}" alt="Foto do objeto {{ registro.descricao }}" class="img-fluid foto-pendente">
         {% endif %}
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
         <h2 class="h6">{{ registro.descricao }}</h2>
         <p class="mb-1">Local: {{ registro.local_nome }}</p>
-        <p class="mb-1">Data: {{ registro.data_encontrado }}</p>
+        <p class="mb-1">Data: <span class="texto-data">{{ registro.data_encontrado }}</span></p>
         <a href="{% url 'detalhe_item' registro.id_objeto %}" class="btn btn-link btn-sm p-0">Ver detalhe</a>
       </div>
-      <div class="col-md-3 text-md-end">
-        <div class="d-flex gap-2 justify-content-md-end">
+      <div class="col-md-5 text-md-end">
+        <div class="d-flex gap-2 justify-content-md-end acoes-pendente">
           <form method="post" action="{% url 'confirmar_registro' registro.id_objeto %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-primary" id="botao-confirmar-registro">Confirmar registro</button>

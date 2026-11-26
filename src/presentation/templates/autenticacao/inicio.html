@@ -1,6 +1,6 @@
 {% extends "autenticacao/base.html" %}
 {% block content %}
-<div class="card shadow-sm">
+<div class="card shadow-sm cartao-pagina">
   <div class="card-body">
     <h1 class="h4">Início</h1>
     <p>Você entrou no sistema.</p>
@@ -15,7 +15,9 @@
     </div>
     <form method="post" action="{% url 'sair' %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-outline-secondary">Sair</button>
+      <div class="form-acoes">
+        <button type="submit" class="btn btn-outline-secondary">Sair</button>
+      </div>
     </form>
   </div>
 </div>

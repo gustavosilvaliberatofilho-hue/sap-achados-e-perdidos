@@ -1,52 +1,60 @@
 {% extends "autenticacao/base.html" %}
 {% block content %}
-<div class="card shadow-sm">
+<div class="card shadow-sm cartao-pagina">
   <div class="card-body">
     <h1 class="h4">{{ item.descricao }}</h1>
-    {% if item.foto %}
-      <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid mb-3" style="max-height:300px;">
-    {% endif %}
-    <dl>
-      <dt id="rotulo-nome-objeto">Nome do Objeto</dt><dd id="nome-objeto">{{ item.descricao }}</dd>
-      {% if mostrar_observacoes %}
-        <dt>Descrição</dt><dd id="descricao-detalhada">{{ item.observacoes }}</dd>
-      {% endif %}
-      {% if mostrar_local %}
-        <dt>Local encontrado</dt><dd>{{ item.local_nome }}</dd>
-      {% endif %}
-      <dt>Data</dt><dd>{{ item.data_encontrado }}</dd>
-      <dt>Situação atual</dt><dd id="situacao-atual">{{ item.status_atual }}</dd>
-    </dl>
-    {% if alerta_solicitado.mostrar %}
-      <div class="alert alert-warning" id="alerta-solicitado" role="alert">
-        <span class="texto-solicitado">{{ alerta_solicitado.texto_dias }}</span>
-        {% if alerta_solicitado.prazo_vencido %}
-          <span class="texto-prazo-vencido">{{ alerta_solicitado.texto_prazo }}</span>
+    <div class="detalhe-layout">
+      <div class="detalhe-midia">
+        {% if item.foto %}
+          <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3">
         {% endif %}
       </div>
-    {% endif %}
-    {% if mostrar_botao_editar %}
-      <a href="{% url 'editar_objeto' item.id_objeto %}" class="btn btn-outline-primary mb-3" id="botao-editar-objeto">Editar objeto</a>
-    {% endif %}
-    {% if mostrar_botao_alterar_situacao %}
-      <form method="post" action="{% url 'alterar_situacao' item.id_objeto %}" class="mb-3">
-        {% csrf_token %}
-        <label for="situacao-nova" class="form-label">Nova situação</label>
-        <select id="situacao-nova" name="situacao" class="form-select">
-          {% for opcao in opcoes_situacao %}
-            <option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit" class="btn btn-primary mt-2" id="botao-alterar-situacao">Alterar situação</button>
-      </form>
-    {% endif %}
-    {% if mostrar_botao_devolucao %}
-      <a href="{% url 'formulario_devolucao' item.id_objeto %}" class="btn btn-outline-primary" id="botao-registrar-devolucao">Registrar devolução</a>
-    {% endif %}
-    {% if mostrar_botao_historico %}
-      <a href="{% url 'historico_item' item.id_objeto %}" class="btn btn-outline-primary" id="botao-ver-historico">Ver histórico</a>
-    {% endif %}
-    <a href="{% url 'consulta_itens' %}" class="btn btn-outline-secondary">Voltar</a>
+      <div class="detalhe-info">
+        <dl>
+          <dt id="rotulo-nome-objeto">Nome do Objeto</dt><dd id="nome-objeto">{{ item.descricao }}</dd>
+          {% if mostrar_observacoes %}
+            <dt>Descrição</dt><dd id="descricao-detalhada">{{ item.observacoes }}</dd>
+          {% endif %}
+          {% if mostrar_local %}
+            <dt>Local encontrado</dt><dd>{{ item.local_nome }}</dd>
+          {% endif %}
+          <dt>Data</dt><dd class="texto-data">{{ item.data_encontrado }}</dd>
+          <dt>Situação atual</dt><dd id="situacao-atual">{{ item.status_atual }}</dd>
+        </dl>
+        {% if alerta_solicitado.mostrar %}
+          <div class="alert alert-warning" id="alerta-solicitado" role="alert">
+            <span class="texto-solicitado">{{ alerta_solicitado.texto_dias }}</span>
+            {% if alerta_solicitado.prazo_vencido %}
+              <span class="texto-prazo-vencido">{{ alerta_solicitado.texto_prazo }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+        <div class="acoes-item mt-3">
+          {% if mostrar_botao_editar %}
+            <a href="{% url 'editar_objeto' item.id_objeto %}" class="btn btn-outline-primary" id="botao-editar-objeto">Editar objeto</a>
+          {% endif %}
+          {% if mostrar_botao_alterar_situacao %}
+            <form method="post" action="{% url 'alterar_situacao' item.id_objeto %}" class="w-100">
+              {% csrf_token %}
+              <label for="situacao-nova" class="form-label">Nova situação</label>
+              <select id="situacao-nova" name="situacao" class="form-select">
+                {% for opcao in opcoes_situacao %}
+                  <option value="{{ opcao.valor }}">{{ opcao.rotulo }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary mt-2" id="botao-alterar-situacao">Alterar situação</button>
+            </form>
+          {% endif %}
+          {% if mostrar_botao_devolucao %}
+            <a href="{% url 'formulario_devolucao' item.id_objeto %}" class="btn btn-outline-primary" id="botao-registrar-devolucao">Registrar devolução</a>
+          {% endif %}
+          {% if mostrar_botao_historico %}
+            <a href="{% url 'historico_item' item.id_objeto %}" class="btn btn-outline-primary" id="botao-ver-historico">Ver histórico</a>
+          {% endif %}
+          <a href="{% url 'consulta_itens' %}" class="btn btn-outline-secondary">Voltar</a>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

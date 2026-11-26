@@ -1,34 +1,36 @@
 {% extends "autenticacao/base.html" %}
 {% block content %}
-<div class="card shadow-sm">
+<div class="card shadow-sm cartao-pagina">
   <div class="card-body">
     <h1 class="h4 mb-3">Editar objeto</h1>
     {% if item.caminho_arquivo %}
       <p><strong>Foto atual</strong></p>
-      <img id="foto-atual" src="{{ item.caminho_arquivo }}" alt="Foto atual do objeto {{ item.descricao }}" class="img-fluid mb-3" style="max-height:300px;">
+      <img id="foto-atual" src="{{ item.caminho_arquivo }}" alt="Foto atual do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3">
     {% endif %}
-    <p id="data-formatada">Data encontrada: {{ item.data_formatada }}</p>
+    <p id="data-formatada" class="texto-data">Data encontrada: {{ item.data_formatada }}</p>
     <p id="local-atual">Local encontrado: {{ item.local_nome }}</p>
-    <form method="post" enctype="multipart/form-data" novalidate>
+    <form method="post" enctype="multipart/form-data" novalidate class="formulario-registro">
       {% csrf_token %}
-      <div class="mb-3">
+      <div class="mb-3 campo-texto">
         <label for="descricao" class="form-label">Nome do Objeto</label>
         <input id="descricao" name="descricao" class="form-control" value="{{ item.descricao }}">
       </div>
-      <div class="mb-3">
+      <div class="mb-3 campo-texto">
         <label for="data_encontrado" class="form-label">Data</label>
         <input id="data_encontrado" name="data_encontrado" type="date" class="form-control" value="{{ item.data_encontrado }}">
       </div>
-      <div class="mb-3">
+      <div class="mb-3 campo-texto">
         <label for="observacoes" class="form-label">Descrição</label>
         <textarea id="observacoes" name="observacoes" class="form-control" rows="3">{{ item.observacoes }}</textarea>
       </div>
-      <div class="mb-3">
+      <div class="mb-3 campo-midia">
         <label for="foto" class="form-label">Nova foto (opcional)</label>
         <input id="foto" name="foto" type="file" accept="image/*" class="form-control">
       </div>
-      <button type="submit" class="btn btn-primary" id="botao-salvar-alteracoes">Salvar alterações</button>
-      <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
+      <div class="form-acoes mt-3">
+        <button type="submit" class="btn btn-primary" id="botao-salvar-alteracoes">Salvar alterações</button>
+        <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
+      </div>
     </form>
   </div>
 </div>

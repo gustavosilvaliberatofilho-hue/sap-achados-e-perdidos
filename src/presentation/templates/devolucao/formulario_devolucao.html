@@ -1,23 +1,31 @@
 {% extends "autenticacao/base.html" %}
 {% block content %}
-<div class="card shadow-sm">
+<div class="card shadow-sm cartao-pagina">
   <div class="card-body">
     <h1 class="h4">Registrar devolução</h1>
-    {% if item.foto %}
-      <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid mb-3" style="max-height:300px;">
-    {% endif %}
-    <p><strong>Descrição:</strong> {{ item.descricao }}</p>
-    <p><strong>Situação:</strong> {{ item.status_atual }}</p>
-    <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
-    <form method="post">
-      {% csrf_token %}
-      <div class="mb-3">
-        <label for="matricula" class="form-label">Matrícula da pessoa responsável pela retirada</label>
-        <input type="text" class="form-control" id="matricula" name="matricula" value="{{ matricula }}">
+    <div class="devolucao-layout">
+      <div class="devolucao-resumo">
+        {% if item.foto %}
+          <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3">
+        {% endif %}
+        <p><strong>Descrição:</strong> {{ item.descricao }}</p>
+        <p><strong>Situação:</strong> {{ item.status_atual }}</p>
+        <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
       </div>
-      <button type="submit" class="btn btn-primary">Registrar devolução</button>
-      <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
-    </form>
+      <div class="devolucao-formulario">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="matricula" class="form-label">Matrícula da pessoa responsável pela retirada</label>
+            <input type="text" class="form-control" id="matricula" name="matricula" value="{{ matricula }}">
+          </div>
+          <div class="form-acoes mt-3">
+            <button type="submit" class="btn btn-primary">Registrar devolução</button>
+            <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}
