@@ -26,19 +26,27 @@ def dados_consulta_perfis(db, perfis):
     refeitorio = Local.objects.create(nome="Refeitório")
     portaria = Local.objects.create(nome="Portaria")
 
-    def cria(descricao, data, status, local, foto):
+    def cria(descricao, data, status, local, foto, observacoes=""):
         obj = Objeto.objects.create(
             descricao=descricao,
             data_encontrado=data,
             status_atual=status,
             local=local,
+            observacoes=observacoes,
             usuario_cadastro=comunidade,
             criado_em=f"{data}T00:00:00Z",
         )
         Midia.objects.create(objeto=obj, tipo_midia="FOTO", caminho_arquivo=foto, data_envio=f"{data}T00:00:00Z")
         return obj
 
-    cria("Garrafa térmica azul", "2026-10-05", "DISPONIVEL", biblioteca, "/media/g.jpg")
+    cria(
+        "Garrafa térmica azul",
+        "2026-10-05",
+        "DISPONIVEL",
+        biblioteca,
+        "/media/g.jpg",
+        "Encontrada ao lado da biblioteca",
+    )
     cria("Caderno de Informática", "2026-10-06", "DISPONIVEL", sala, "/media/c.jpg")
     cria("Chave com chaveiro verde", "2026-10-07", "SOLICITADO", portaria, "/media/ch.jpg")
     cria("Carregador USB-C", "2026-10-01", "RETIRADO", refeitorio, "/media/u.jpg")
@@ -122,9 +130,14 @@ def test_detalhe_item(client, dados_consulta):
     resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]))
     conteudo = resp.content.decode()
     assert "Garrafa térmica azul" in conteudo
-    # RN03, RN06, RN08 - o detalhe da comunidade não mostra o local
+    # RN08, RN18 - o nome do objeto é rotulado de forma clara
+    assert "Nome do Objeto" in conteudo
+    assert "Descrição completa" not in conteudo
+    # RN03, RN08, RN17 - o detalhe da comunidade não mostra local nem observações
     assert "Local encontrado" not in conteudo
     assert "Biblioteca" not in conteudo
+    assert "Descrição" not in conteudo
+    assert "Encontrada ao lado da biblioteca" not in conteudo
     assert "2026-10-05" in conteudo
     assert "/media/g.jpg" in conteudo
     assert "DISPONIVEL" in conteudo
@@ -194,7 +207,8 @@ def test_comunidade_e_bloqueada_no_detalhe_de_item_nao_disponivel(client, dados_
     resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]), follow=True)
     conteudo = resp.content.decode()
     assert "Você não tem permissão para acessar esta tela." in conteudo
-    assert "Descrição completa" not in conteudo
+    assert "Nome do Objeto" not in conteudo
+    assert "Descrição" not in conteudo
     assert resp.redirect_chain[0][0] == reverse("inicio")
 
 
@@ -206,19 +220,37 @@ def test_admin_abre_detalhe_de_item_retirado(client, dados_consulta_perfis):
     resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]))
     conteudo = resp.content.decode()
     assert "Carregador USB-C" in resp.content.decode()
+    assert "Nome do Objeto" in conteudo
     assert "Refeitório" in conteudo
     assert "/media/u.jpg" in conteudo
     assert "RETIRADO" in conteudo
 
 
 @pytest.mark.django_db
-def test_aplicacao_nao_devolve_local_para_a_comunidade(dados_consulta_perfis):
-    # RN03, RN06, RN07, RN08 - o local não vaza nem para a camada de apresentação
+def test_admin_ve_descricao_detalhada_no_detalhe(client, dados_consulta_perfis):
+    # RN08, RN17 - as observações detalhadas aparecem somente para o ADMIN_SADI
+    client.force_login(dados_consulta_perfis["admin"])
+    obj = Objeto.objects.get(descricao="Garrafa térmica azul")
+    conteudo = client.get(reverse("detalhe_item", args=[obj.id_objeto])).content.decode()
+    assert "Nome do Objeto" in conteudo
+    assert "Descrição" in conteudo
+    assert "Encontrada ao lado da biblioteca" in conteudo
+
+
+@pytest.mark.django_db
+def test_aplicacao_nao_devolve_dados_restritos_para_a_comunidade(dados_consulta_perfis):
+    # RN03, RN06, RN07, RN08, RN17 - local e observações não vazam para a apresentação
     assert all("local_nome" not in item for item in listar_itens("COMUNIDADE"))
+    assert all("observacoes" not in item for item in listar_itens("COMUNIDADE"))
     assert all("local_nome" not in item for item in buscar_itens(perfil="COMUNIDADE"))
+    assert all("observacoes" not in item for item in buscar_itens(perfil="COMUNIDADE"))
     objeto = Objeto.objects.get(descricao="Garrafa térmica azul")
-    assert "local_nome" not in obter_detalhe_item(objeto.id_objeto, "COMUNIDADE")
-    assert obter_detalhe_item(objeto.id_objeto, "ADMIN_SADI")["local_nome"] == "Biblioteca"
+    comunidade = obter_detalhe_item(objeto.id_objeto, "COMUNIDADE")
+    assert "local_nome" not in comunidade
+    assert "observacoes" not in comunidade
+    admin = obter_detalhe_item(objeto.id_objeto, "ADMIN_SADI")
+    assert admin["local_nome"] == "Biblioteca"
+    assert admin["observacoes"] == "Encontrada ao lado da biblioteca"
 
 
 @pytest.mark.django_db

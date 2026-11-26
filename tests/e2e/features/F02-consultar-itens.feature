@@ -56,8 +56,9 @@ Funcionalidade: Consultar e pesquisar objetos cadastrados
   Cenário: Visualizar detalhes do objeto para identificação (R03)
     Dado que um usuário entrou no sistema
     Quando ele abre os detalhes do item "Garrafa térmica azul"
-    Então ele vê a descrição completa, a data, a foto e a situação atual
-    E ele não vê o rótulo "Local:" no detalhe
+    Então ele vê o rótulo "Nome do Objeto", a data, a foto e a situação atual
+    E ele não vê a descrição detalhada do item
+    E ele não vê o rótulo "Local encontrado" no detalhe
 
   Cenário: Comunidade acadêmica não vê item RETIRADO na lista (R02, R07, R10)
     Dado que um usuário entrou no sistema
@@ -79,4 +80,5 @@ Funcionalidade: Consultar e pesquisar objetos cadastrados
   Cenário: ADMIN_SADI abre detalhe de item RETIRADO (R03, R07, R10)
     Dado que um servidor do SADI entrou no sistema
     Quando ele abre os detalhes do item "Carregador USB-C"
-    Então ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual
+    Então ele vê o rótulo "Nome do Objeto", o local encontrado, a data, a foto e a situação atual
+    E ele vê o rótulo "Descrição" no detalhe

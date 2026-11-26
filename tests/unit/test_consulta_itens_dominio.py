@@ -9,6 +9,7 @@ from src.domain.consulta_itens import (
     permite_filtro_situacao,
     pode_acessar_detalhe,
     pode_ver_local,
+    pode_ver_observacoes,
 )
 
 
@@ -92,6 +93,12 @@ def test_local_e_busca_por_local_restritos_ao_sadi(perfil, esperado):
     # RN03, RN06, RN07, RN08 - o local do achado não é informação pública
     assert pode_ver_local(perfil) is esperado
     assert permite_busca_por_local(perfil) is esperado
+
+
+@pytest.mark.parametrize("perfil, esperado", [("COMUNIDADE", False), ("ADMIN_SADI", True)])
+def test_observacoes_detalhadas_restritas_ao_sadi(perfil, esperado):
+    # RN08, RN17 - as observações detalhadas não são exibidas para a comunidade
+    assert pode_ver_observacoes(perfil) is esperado
 
 
 def test_comunidade_ignora_situacao_forcada_pela_url():

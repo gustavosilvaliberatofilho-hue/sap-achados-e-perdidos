@@ -36,6 +36,11 @@ def pode_ver_local(perfil: str) -> bool:
     return perfil == "ADMIN_SADI"
 
 
+def pode_ver_observacoes(perfil: str) -> bool:
+    # RN03, RN08, RN17 - as observações detalhadas são restritas ao servidor do SADI
+    return perfil == "ADMIN_SADI"
+
+
 def permite_busca_por_local(perfil: str) -> bool:
     # RN07 - a busca por local acompanha a restrição do local ao SADI
     return perfil == "ADMIN_SADI"

@@ -243,8 +243,10 @@ def step_situacao_passou_a_ser(context, situacao):
 @then('a situação continua "{situacao}"')
 @then('a situação do item continua "{situacao}"')
 def step_situacao_continua(context, situacao):
-    # RN09 - transição recusada preserva a situação anterior
-    objeto = Objeto.objects.get(descricao=context.item_atual)
+    # RN09, RN15 - transição recusada preserva a situação, mesmo após editar a descrição
+    objeto = getattr(context, "objeto_atual", None)
+    if objeto is None:
+        objeto = Objeto.objects.get(descricao=context.item_atual)
     objeto.refresh_from_db()
     assert objeto.status_atual == situacao
     assert context.situacao_antes == situacao

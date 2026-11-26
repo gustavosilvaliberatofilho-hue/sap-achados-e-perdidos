@@ -208,6 +208,30 @@ def test_admin_ve_alteracoes_da_mais_recente_para_a_mais_antiga(client, dados_hi
 
 
 @pytest.mark.django_db
+def test_data_hora_registrada_em_utc_aparece_em_brasilia(client, dados_historico):
+    # RN16, RN18 - histórico individual e lista geral usam America/Sao_Paulo
+    client.force_login(dados_historico["admin"])
+    HistoricoAlteracao.objects.create(
+        data_hora="2026-10-09T11:00:00+00:00",
+        campo_alterado="observacoes",
+        valor_anterior="",
+        valor_novo="Com tampa",
+        usuario=dados_historico["admin"],
+        objeto=dados_historico["disponivel"],
+    )
+
+    individual = client.get(_url_item(dados_historico["disponivel"]))
+    assert "09/10/2026 08:00" in individual.content.decode()
+    assert "09/10/2026 11:00" not in individual.content.decode()
+
+    geral = client.get(_url_geral())
+    item = next(
+        item for item in geral.context["itens"] if item["id_objeto"] == dados_historico["disponivel"].id_objeto
+    )
+    assert item["data_hora_ultima_alteracao"] == "09/10/2026 08:00"
+
+
+@pytest.mark.django_db
 def test_tela_de_historico_e_somente_leitura(client, dados_historico):
     # RN14, RN16 - a tela não oferece salvar, editar, excluir nem formulário
     client.force_login(dados_historico["admin"])

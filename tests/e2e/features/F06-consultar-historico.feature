@@ -36,6 +36,14 @@ Funcionalidade: Consultar o histórico de um item no SADI
     E o bloco "Alterações" mostra o campo "status_atual", o valor anterior "SOLICITADO", o valor novo "RETIRADO", o usuário "Servidor SADI" e a data/hora "07/10/2026 14:30"
     E a alteração de "06/10/2026 10:00" aparece depois da alteração de "07/10/2026 14:30"
 
+  Cenário: Data/hora em UTC aparece convertida para Brasília (R12, RN18)
+    Dado historico_alteracao registra para "Carregador USB-C" o campo "status_atual", o valor anterior "SOLICITADO", o valor novo "RETIRADO", o usuário "1987654" e a data/hora "2026-10-07T14:30:00+00:00"
+    E um servidor do SADI entrou no sistema
+    Quando ele abre os detalhes do item "Carregador USB-C"
+    E ele usa o botão "Ver histórico"
+    Então o bloco "Alterações" mostra o campo "status_atual", o valor anterior "SOLICITADO", o valor novo "RETIRADO", o usuário "Servidor SADI" e a data/hora "07/10/2026 11:30"
+    E a tela "Histórico do item" não mostra a data/hora "14:30"
+
   Cenário: COMUNIDADE não vê o botão e é bloqueada no histórico (R06)
     E Gustavo entrou no sistema com perfil "COMUNIDADE"
     Quando ele abre os detalhes do item "Garrafa térmica azul"

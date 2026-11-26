@@ -6,6 +6,8 @@ cada tela seja fácil de usar e mostre apenas o que a pessoa pode ver e fazer.
 ## Regras gerais
 
 - O idioma da interface é o português do Brasil.
+- Datas e horas exibidas são convertidas para `America/Sao_Paulo` (horário de
+  Brasília), inclusive no histórico de alterações e nas consultas.
 - Cada tela tem uma ação principal bem visível.
 - Antes de salvar, o sistema confere os dados e mostra uma mensagem clara.
 - A pessoa vê apenas as telas e ações permitidas para o seu perfil.
@@ -49,7 +51,8 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ### Detalhe do item
 
-- Mostra foto, descrição, data e situação; o local aparece somente para o `ADMIN_SADI`. A comunidade acadêmica não vê "Local:" no detalhe.
+- Mostra foto, o rótulo "Nome do Objeto" com a descrição curta, data e situação; o local aparece somente para o `ADMIN_SADI`. A comunidade acadêmica não vê "Local:" no detalhe.
+- O campo "Descrição", com as observações e características detalhadas do objeto, aparece somente para o `ADMIN_SADI`. A comunidade acadêmica não vê esse campo.
 - A situação aparece em texto: "Disponível", "Solicitado" ou "Retirado".
   Em item "Solicitado", mostrar também "Solicitado há X dias" e, se X passar
   de 14, "Prazo de 14 dias vencido", nunca apenas cor. X vem do último registro
@@ -168,7 +171,8 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 - Bloco "Alterações": mostra, de `historico_alteracao` pelo `id_objeto`, o campo
   alterado (`campo_alterado`), o valor anterior (`valor_anterior`), o valor novo
   (`valor_novo`), o usuário (`id_usuario`) e a data/hora (`data_hora`), da mais
-  recente para a mais antiga.
+  recente para a mais antiga, convertida para o horário de Brasília
+  (`America/Sao_Paulo`).
 - Se não houver retirada, mostrar: "Nenhuma retirada registrada para este item."
 - A COMUNIDADE não vê o botão "Ver histórico" e, se forçar o endereço, recebe a
   mensagem "Você não tem permissão para acessar esta tela.".
@@ -178,10 +182,12 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 ## Editar objeto (F07)
 
 - Tela do SADI, aberta a partir do detalhe do item.
-- Mostra os campos de descrição, local, data e foto já preenchidos.
+- Mostra o campo "Nome do Objeto", o campo "Descrição" com as observações
+  detalhadas, a data e a foto atual já preenchidos.
+- Mostra o local cadastrado apenas como informação, sem campo para alterá-lo.
 - Botão "Salvar alterações".
 - Ao salvar, mostrar: "Objeto atualizado com sucesso."
-- Se algum campo obrigatório ficar vazio, mostrar: "Preencha a descrição, o local
+- Se o nome do objeto ou a data ficar vazio, mostrar: "Preencha o nome do objeto
   e a data."
 
 ## Mensagens de permissão

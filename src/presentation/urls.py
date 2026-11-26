@@ -8,6 +8,7 @@ urlpatterns = [
     path("sair/", views.sair_view, name="sair"),
     path("consulta/", views.consulta_itens_view, name="consulta_itens"),
     path("itens/<int:id_objeto>/", views.detalhe_item_view, name="detalhe_item"),
+    path("itens/<int:id_objeto>/editar/", views.editar_objeto_view, name="editar_objeto"),
     path("itens/<int:id_objeto>/historico/", views.historico_item_view, name="historico_item"),
     path(
         "consultar-historico/",

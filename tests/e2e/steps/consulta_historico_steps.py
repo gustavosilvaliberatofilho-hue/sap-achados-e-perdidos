@@ -131,6 +131,19 @@ def step_bloco_alteracoes(context, campo, anterior, novo, usuario, data_hora):
     assert celulas[4] == data_hora
 
 
+@then('o histórico do item mostra a data/hora "{data_hora}"')
+def step_historico_mostra_data_hora(context, data_hora):
+    # RN16, RN18 - a data/hora exibida já vem convertida para Brasília
+    celulas = context.page.locator("#bloco-alteracoes tbody tr").first.locator("td").all_inner_texts()
+    assert celulas[4] == data_hora
+
+
+@then('a tela "Histórico do item" não mostra a data/hora "{data_hora}"')
+def step_historico_nao_mostra_data_hora(context, data_hora):
+    # RN18 - a representação UTC não aparece na tela
+    assert data_hora not in context.page.content()
+
+
 @then('a alteração de "{data_antiga}" aparece depois da alteração de "{data_recente}"')
 def step_ordem_alteracoes(context, data_antiga, data_recente):
     # RN16 - a trilha vem da mais recente para a mais antiga

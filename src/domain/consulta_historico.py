@@ -1,9 +1,12 @@
-from datetime import datetime, timezone
-
 from src.domain.autenticacao import usuario_pode_acessar_acao_administrativa
+from src.shared.fuso_horario import (
+    DATA_HORA_MINIMA,
+    FORMATO_DATA_HORA,
+    converter_para_brasilia,
+    formatar_data_hora_brasilia,
+)
 
 MENSAGEM_SEM_RETIRADA = "Nenhuma retirada registrada para este item."
-FORMATO_DATA_HORA = "%d/%m/%Y %H:%M"
 ORIGEM_HISTORICO_GERAL = "historico"
 DESTINO_VOLTAR_GERAL = "geral"
 DESTINO_VOLTAR_DETALHE = "detalhe"
@@ -20,30 +23,14 @@ def pode_consultar_historico(perfil: str | None) -> bool:
     return usuario_pode_acessar_acao_administrativa(perfil or "")
 
 
-def _como_data_hora(valor: str | None) -> datetime | None:
-    texto = (valor or "").strip()
-    if not texto:
-        return None
-    try:
-        convertida = datetime.fromisoformat(texto.replace("Z", "+00:00"))
-    except ValueError:
-        pass
-    else:
-        # RN16 - compara datas com fuso e sem fuso no mesmo formato
-        if convertida.tzinfo is not None:
-            convertida = convertida.astimezone(timezone.utc).replace(tzinfo=None)
-        return convertida
-    try:
-        return datetime.strptime(texto, FORMATO_DATA_HORA)
-    except ValueError:
-        return None
+def _como_data_hora(valor: str | None):
+    # RN16, RN18 - datas com ou sem fuso viram objetos comparáveis em Brasília
+    return converter_para_brasilia(valor)
 
 
 def formatar_data_hora(valor: str | None) -> str:
-    # RN13, RN16 - a data/hora do contrato aparece em formato legível
-    texto = (valor or "").strip()
-    convertida = _como_data_hora(texto)
-    return convertida.strftime(FORMATO_DATA_HORA) if convertida else texto
+    # RN13, RN16, RN18 - a data/hora do contrato aparece em formato legível
+    return formatar_data_hora_brasilia(valor)
 
 
 def montar_retirada(
@@ -87,7 +74,7 @@ def montar_alteracao(
 def ordenar_alteracoes(alteracoes):
     # RN16 - a trilha aparece da mais recente para a mais antiga
     def chave(alteracao):
-        data = _como_data_hora(alteracao.get("data_hora")) or datetime.min
+        data = _como_data_hora(alteracao.get("data_hora")) or DATA_HORA_MINIMA
         return data, alteracao.get("id_historico") or 0
 
     return sorted(alteracoes, key=chave, reverse=True)
@@ -98,7 +85,7 @@ def ultima_alteracao(datas_hora):
     datas = [(_como_data_hora(valor), valor) for valor in datas_hora]
     if not datas:
         return ""
-    return max(datas, key=lambda par: par[0] or datetime.min)[1]
+    return max(datas, key=lambda par: par[0] or DATA_HORA_MINIMA)[1]
 
 
 def montar_item_com_historico(id_objeto, descricao, situacao, data_hora_ultima_alteracao):
@@ -122,7 +109,7 @@ def filtrar_itens_por_descricao(itens, termo):
 def ordenar_itens_com_historico(itens):
     # RN16 - a lista geral vai da modificação mais recente para a mais antiga
     def chave(item):
-        data = _como_data_hora(item.get("data_hora_ultima_alteracao")) or datetime.min
+        data = _como_data_hora(item.get("data_hora_ultima_alteracao")) or DATA_HORA_MINIMA
         return data, item.get("id_objeto") or 0
 
     return sorted(itens, key=chave, reverse=True)

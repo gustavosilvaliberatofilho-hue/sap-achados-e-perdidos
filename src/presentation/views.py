@@ -12,6 +12,7 @@ from src.application.devolucao import (
     preparar_devolucao,
     registrar_devolucao,
 )
+from src.application.editar_objeto import editar_objeto, obter_objeto_para_edicao
 from src.application.registrar_objeto import (
     confirmar_registro,
     listar_registros_pendentes,
@@ -34,12 +35,19 @@ from src.domain.consulta_itens import (
     permite_busca_por_local,
     permite_filtro_situacao,
     pode_ver_local,
+    pode_ver_observacoes,
 )
 from src.domain.devolucao import (
     MENSAGEM_AVISO_CONFERENCIA,
     MENSAGEM_SUCESSO,
     ErroDevolucao,
     pode_registrar_devolucao,
+)
+from src.domain.edicao_objeto import (
+    MENSAGEM_SUCESSO as MENSAGEM_SUCESSO_EDICAO,
+    ErroEdicaoObjeto,
+    formatar_data,
+    pode_editar_objeto,
 )
 from src.domain.registro_objeto import ErroRegistroObjeto
 from src.infrastructure.models import Local, Objeto
@@ -106,7 +114,7 @@ def consulta_itens_view(request):
 
 @login_obrigatorio
 def detalhe_item_view(request, id_objeto):
-    # RN01, RN03, RN08 - ver docs/01-escopo-e-regras.md
+    # RN01, RN03, RN08, RN17 - ver docs/01-escopo-e-regras.md
     perfil = request.user.perfil.nome
     get_object_or_404(Objeto, id_objeto=id_objeto)
     try:
@@ -123,13 +131,53 @@ def detalhe_item_view(request, id_objeto):
             "item": item,
             "perfil": perfil,
             "mostrar_local": pode_ver_local(perfil),
+            "mostrar_observacoes": pode_ver_observacoes(perfil),
             "mostrar_botao_devolucao": pode_registrar_devolucao(perfil, item["status_atual"]),
             "mostrar_botao_historico": pode_consultar_historico(perfil),
+            "mostrar_botao_editar": pode_editar_objeto(perfil),
             "mostrar_botao_alterar_situacao": bool(opcoes),
             "opcoes_situacao": opcoes,
             "alerta_solicitado": item["alerta_solicitado"],
         },
     )
+
+
+def _dados_edicao(request, id_objeto):
+    # RN15, RN18 - o formulário abre com os dados atuais ou com o que foi enviado
+    try:
+        item = obter_objeto_para_edicao(id_objeto, request.user.perfil.nome)
+    except Objeto.DoesNotExist as erro:
+        raise Http404 from erro
+    if request.method == "POST":
+        item["descricao"] = request.POST.get("descricao", "")
+        item["data_encontrado"] = request.POST.get("data_encontrado", "")
+        item["data_formatada"] = formatar_data(item["data_encontrado"])
+        item["observacoes"] = request.POST.get("observacoes", "")
+    return item
+
+
+@admin_sadi_obrigatorio
+def editar_objeto_view(request, id_objeto):
+    # RN01, RN03, RN04, RN15, RN16 - rota protegida, inclusive com endereço forçado
+    item = _dados_edicao(request, id_objeto)
+    if request.method == "POST":
+        try:
+            editar_objeto(
+                id_objeto=id_objeto,
+                descricao=request.POST.get("descricao", ""),
+                data_encontrado=request.POST.get("data_encontrado", ""),
+                observacoes=request.POST.get("observacoes", ""),
+                arquivo_foto=request.FILES.get("foto"),
+                id_usuario=request.user.id_usuario,
+                perfil=request.user.perfil.nome,
+            )
+        except (ErroEdicaoObjeto, ErroRegistroObjeto) as erro:
+            # RN04, RN18 - mensagem clara e nenhuma alteração gravada
+            messages.error(request, erro.mensagem)
+        else:
+            messages.success(request, MENSAGEM_SUCESSO_EDICAO)
+            return redirect("detalhe_item", id_objeto=id_objeto)
+    return render(request, "registro/editar_objeto.html", {"item": item})
 
 
 @admin_sadi_obrigatorio

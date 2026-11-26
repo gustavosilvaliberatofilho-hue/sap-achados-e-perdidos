@@ -8,6 +8,7 @@ from src.domain.consulta_itens import (
     listar_itens_visiveis,
     pode_acessar_detalhe,
     pode_ver_local,
+    pode_ver_observacoes,
 )
 from src.infrastructure.models import Objeto
 
@@ -30,6 +31,7 @@ def _item_dict(objeto, agora=None):
         "data_encontrado": objeto.data_encontrado,
         "status_atual": objeto.status_atual,
         "local_nome": objeto.local.nome,
+        "observacoes": objeto.observacoes or "",
         "foto": midia.caminho_arquivo if midia else "",
         "dias_solicitado": dias,
         "alerta_solicitado": alerta,
@@ -44,13 +46,21 @@ def _objetos_consulta():
     )
 
 
-def _sem_local(itens):
-    # RN03, RN06, RN07, RN08 - o local não sai da camada de aplicação para a comunidade
-    return [{chave: valor for chave, valor in item.items() if chave != "local_nome"} for item in itens]
+def _sem_dados_restritos(itens):
+    # RN03, RN06, RN07, RN08, RN17 - local e observações não saem da aplicação para a comunidade
+    campos_restritos = {"local_nome", "observacoes"}
+    return [
+        {chave: valor for chave, valor in item.items() if chave not in campos_restritos}
+        for item in itens
+    ]
 
 
 def _visible(itens, perfil):
-    return itens if pode_ver_local(perfil) else _sem_local(itens)
+    return (
+        itens
+        if pode_ver_local(perfil) and pode_ver_observacoes(perfil)
+        else _sem_dados_restritos(itens)
+    )
 
 
 def listar_itens(perfil):

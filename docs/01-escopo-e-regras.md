@@ -72,8 +72,12 @@ Toda implementação deve referenciar a RN em comentário.
   endereço.
 - **RN08** — O sistema exibe as informações do objeto necessárias para que o
   possível dono o identifique e acompanhe sua situação até a retirada. O detalhe
-  de item que não esteja `DISPONIVEL` é bloqueado para a comunidade acadêmica.
-  O local de achado aparece no detalhe somente para o `ADMIN_SADI`.
+  mostra a descrição curta com o rótulo "Nome do Objeto". As observações com
+  características detalhadas do objeto aparecem com o rótulo "Descrição"
+  somente para o `ADMIN_SADI`; para a comunidade acadêmica, esse campo fica
+  oculto. O detalhe de item que não esteja `DISPONIVEL` é bloqueado para a
+  comunidade acadêmica. O local de achado aparece no detalhe somente para o
+  `ADMIN_SADI`.
 
 ### Situação do item
 - **RN09** — Somente o `ADMIN_SADI` pode alterar a situação pela tela de F05
@@ -138,7 +142,11 @@ Toda implementação deve referenciar a RN em comentário.
   "Nenhuma retirada registrada para este item.".
 
 ### Edição
-- **RN15** — O `ADMIN_SADI` pode corrigir ou complementar os dados de um objeto.
+- **RN15** — O `ADMIN_SADI` pode corrigir ou complementar o nome do objeto, a
+  data, a foto e as observações (características detalhadas) de um objeto. O
+  formulário usa os rótulos "Nome do Objeto" e "Descrição" para esses dois
+  campos. O local de achado cadastrado é preservado: a edição não oferece campo
+  para alterá-lo (RN04).
 
 ### Auditoria
 - **RN16** — Toda alteração nos dados de objetos e de retiradas gera em
@@ -152,6 +160,8 @@ Toda implementação deve referenciar a RN em comentário.
 ### Segurança e qualidade
 - **RN17** — Dados de objetos e retiradas ficam armazenados com proteção contra
   alterações e acessos não autorizados.
-- **RN18** — As informações são apresentadas de forma clara e simples.
+- **RN18** — As informações são apresentadas de forma clara e simples. Datas e
+  horas exibidas, inclusive no histórico de alterações e nas consultas, são
+  convertidas para `America/Sao_Paulo` (horário de Brasília), com `USE_TZ` ativo.
 - **RN19** — Consultas e operações principais respondem em tempo adequado em
   condições normais de uso.

@@ -59,7 +59,7 @@ def test_montar_retirada_com_nomes_do_contrato():
         "matricula_retirante": "2025101001",
         "id_usuario_sadi": "1987654",
         "nome_usuario_sadi": "Servidor SADI",
-        "data_hora_retirada": "07/10/2026 14:30",
+        "data_hora_retirada": "07/10/2026 11:30",
         "status_solicitacao": "CONCLUIDA",
     }
 
@@ -84,12 +84,12 @@ def test_montar_alteracao_com_nomes_do_contrato():
     "valor, esperado",
     [
         ("07/10/2026 14:30", "07/10/2026 14:30"),
-        ("2026-10-07T14:30:00+00:00", "07/10/2026 14:30"),
-        ("2026-10-06T10:00:00Z", "06/10/2026 10:00"),
+        ("2026-10-07T14:30:00+00:00", "07/10/2026 11:30"),
+        ("2026-10-06T10:00:00Z", "06/10/2026 07:00"),
     ],
 )
 def test_formatar_data_hora_dos_registros(valor, esperado):
-    # RN13, RN16 - o formato legível é o mesmo para as duas origens de dados
+    # RN13, RN16, RN18 - registros antigos mantêm o horário local; ISO em UTC vira Brasília
     assert formatar_data_hora(valor) == esperado
 
 
@@ -100,7 +100,7 @@ def test_ordenar_alteracoes_da_mais_recente_para_a_mais_antiga():
         {"id_historico": 3, "data_hora": "2026-10-06T11:00:00+00:00"},
         {"id_historico": 2, "data_hora": "07/10/2026 14:30"},
     ]
-    assert [a["id_historico"] for a in ordenar_alteracoes(alteracoes)] == [2, 3, 1]
+    assert [a["id_historico"] for a in ordenar_alteracoes(alteracoes)] == [2, 1, 3]
 
 
 def test_ultima_alteracao_considera_formatos_do_contrato():

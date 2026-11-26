@@ -229,33 +229,49 @@ def step_tenta_abrir_detalhe(context, descricao):
     context.page.goto(f"{context.base_url}/itens/{obj.id_objeto}/")
 
 
-@then("ele vê a descrição completa, a data, a foto e a situação atual")
+@then('ele vê o rótulo "Nome do Objeto", a data, a foto e a situação atual')
 def step_ve_detalhes_sem_local(context):
-    # RN08 - a comunidade vê descrição, data, foto e situação, sem o local
+    # RN08, RN18 - a comunidade vê nome do objeto, data, foto e situação, sem o local
     obj = Objeto.objects.get(descricao=context.item_detalhe)
     body = context.page.content()
+    assert "Nome do Objeto" in body
     assert obj.descricao in body
     assert obj.data_encontrado in body
     assert obj.status_atual in body
     assert "<img" in body
-    assert "Local:" not in body
+    assert "Local encontrado" not in body
     assert obj.local.nome not in body
 
 
-@then('ele não vê o rótulo "Local:" no detalhe')
+@then("ele não vê a descrição detalhada do item")
+def step_nao_ve_descricao_detalhada(context):
+    # RN17, RN18 - a comunidade não recebe o campo de observações detalhadas
+    assert "Descrição" not in context.page.content()
+
+
+@then('ele não vê o rótulo "Local encontrado" no detalhe')
 def step_nao_ve_local_no_detalhe(context):
     # RN03, RN06, RN08 - o local não aparece no detalhe da comunidade
-    assert "Local:" not in context.page.content()
+    assert "Local encontrado" not in context.page.content()
 
 
-@then("ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual")
+@then(
+    'ele vê o rótulo "Nome do Objeto", o local encontrado, a data, a foto e a situação atual'
+)
 def step_ve_detalhes(context):
     # RN08 - ver docs/01-escopo-e-regras.md
     obj = Objeto.objects.get(descricao=context.item_detalhe)
     body = context.page.content()
+    assert "Nome do Objeto" in body
     assert obj.descricao in body
     assert "Local encontrado" in body
     assert obj.local.nome in body
     assert obj.data_encontrado in body
     assert obj.status_atual in body
     assert "<img" in body
+
+
+@then('ele vê o rótulo "Descrição" no detalhe')
+def step_ve_descricao_no_detalhe(context):
+    # RN08, RN17 - o ADMIN_SADI vê o campo de observações detalhadas
+    assert "Descrição" in context.page.content()
