@@ -36,6 +36,20 @@ Funcionalidade: Consultar o histórico de um item no SADI
     E o bloco "Alterações" mostra o campo "status_atual", o valor anterior "SOLICITADO", o valor novo "RETIRADO", o usuário "Servidor SADI" e a data/hora "07/10/2026 14:30"
     E a alteração de "06/10/2026 10:00" aparece depois da alteração de "07/10/2026 14:30"
 
+  Cenário: ADMIN_SADI vê a descrição detalhada no histórico (R04, R12)
+    Dado que o item "Garrafa térmica azul" tem observações "Encontrada ao lado da biblioteca"
+    E um servidor do SADI entrou no sistema
+    Quando ele abre os detalhes do item "Garrafa térmica azul"
+    E ele usa o botão "Ver histórico"
+    Então a tela "Histórico do item" mostra "Descrição" com "Encontrada ao lado da biblioteca"
+
+  Cenário: COMUNIDADE não vê a descrição detalhada no histórico (R04, R06)
+    Dado que o item "Garrafa térmica azul" tem observações "Encontrada ao lado da biblioteca"
+    E Gustavo entrou no sistema com perfil "COMUNIDADE"
+    Quando ele força o endereço da tela "Histórico do item" para o item "Garrafa térmica azul"
+    Então o sistema mostra a mensagem "Você não tem permissão para acessar esta tela."
+    E ele não vê a descrição detalhada do item
+
   Cenário: Data/hora em UTC aparece convertida para Brasília (R12, RN18)
     Dado historico_alteracao registra para "Carregador USB-C" o campo "status_atual", o valor anterior "SOLICITADO", o valor novo "RETIRADO", o usuário "1987654" e a data/hora "2026-10-07T14:30:00+00:00"
     E um servidor do SADI entrou no sistema

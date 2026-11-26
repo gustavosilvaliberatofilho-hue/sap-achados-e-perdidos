@@ -15,6 +15,9 @@
       </div>
       <div class="col-md-4">
         <h2 class="h6">{{ registro.descricao }}</h2>
+        {% if registro.observacoes %}
+          <p class="mb-1">Descrição: {{ registro.observacoes }}</p>
+        {% endif %}
         <p class="mb-1">Local: {{ registro.local_nome }}</p>
         <p class="mb-1">Data: <span class="texto-data">{{ registro.data_encontrado }}</span></p>
         <a href="{% url 'detalhe_item' registro.id_objeto %}" class="btn btn-link btn-sm p-0">Ver detalhe</a>

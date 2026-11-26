@@ -30,6 +30,7 @@ def dados_historico(db, perfis, usuario_comunidade, usuario_admin, local_bibliot
         local=local_biblioteca,
         usuario_cadastro=usuario_comunidade,
         criado_em="2026-10-05T00:00:00Z",
+        observacoes="Detalhes internos do item.",
     )
     recusado = Objeto.objects.create(
         descricao="Fone de ouvido recusado",
@@ -136,6 +137,9 @@ def test_comunidade_e_bloqueada_mesmo_forcando_o_endereco(client, dados_historic
     assert "Você não tem permissão para acessar esta tela." in conteudo
     assert "bloco-retiradas" not in conteudo
     assert "2025101001" not in conteudo
+    # RN08, RN17 - a descrição detalhada não vaza para a comunidade
+    assert "Descrição" not in conteudo
+    assert "Detalhes internos do item." not in conteudo
 
 
 @pytest.mark.django_db
@@ -185,6 +189,15 @@ def test_item_sem_retirada_mostra_mensagem(client, dados_historico):
     conteudo = client.get(_url_item(dados_historico["disponivel"])).content.decode()
     assert "Nenhuma retirada registrada para este item." in conteudo
     assert "2025101001" not in conteudo
+
+
+@pytest.mark.django_db
+def test_admin_ve_descricao_detalhada_no_historico(client, dados_historico):
+    # RN08, RN17 - a descrição detalhada aparece apenas na tela restrita ao SADI
+    client.force_login(dados_historico["admin"])
+    conteudo = client.get(_url_item(dados_historico["disponivel"])).content.decode()
+    assert "Descrição" in conteudo
+    assert "Detalhes internos do item." in conteudo
 
 
 @pytest.mark.django_db

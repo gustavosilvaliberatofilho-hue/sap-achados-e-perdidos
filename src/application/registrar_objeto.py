@@ -10,6 +10,7 @@ from src.domain.registro_objeto import (
     alteracoes_da_confirmacao,
     id_validador_inicial,
     pode_confirmar_registro,
+    pode_preencher_observacoes,
     situacao_inicial,
     validar_campos_obrigatorios,
     validar_tamanho_nome_objeto,
@@ -26,10 +27,13 @@ def registrar_objeto(
     id_usuario_cadastro: int,
     perfil: str,
     arquivo_foto,
+    observacoes: str | None = "",
 ) -> Objeto:
-    # RN04, RN05, RN10 - ver docs/01-escopo-e-regras.md
+    # RN03, RN04, RN05, RN10, RN17 - ver docs/01-escopo-e-regras.md
     descricao = (descricao or "").strip()
     data_encontrado = (data_encontrado or "").strip()
+    # RN04, RN17 - ambos os perfis preenchem; a leitura permanece restrita ao SADI
+    observacoes = (observacoes or "").strip() if pode_preencher_observacoes(perfil) else ""
     locais_cadastrados = list(Local.objects.values_list("id_local", flat=True))
     validar_campos_obrigatorios(descricao, data_encontrado, id_local, locais_cadastrados)
     # RN04 - o nome do objeto aceita no máximo 150 caracteres
@@ -43,6 +47,7 @@ def registrar_objeto(
     with transaction.atomic():
         objeto = Objeto.objects.create(
             descricao=descricao,
+            observacoes=observacoes,
             data_encontrado=data_encontrado,
             local_id=id_local,
             usuario_cadastro_id=id_usuario_cadastro,
@@ -75,6 +80,8 @@ def listar_registros_pendentes():
             {
                 "id_objeto": objeto.id_objeto,
                 "descricao": objeto.descricao,
+                # RN17 - os detalhes são exibidos apenas na tela restrita ao ADMIN_SADI
+                "observacoes": objeto.observacoes or "",
                 "local_nome": objeto.local.nome,
                 "data_encontrado": objeto.data_encontrado,
                 "foto": foto.caminho_arquivo if foto else "",

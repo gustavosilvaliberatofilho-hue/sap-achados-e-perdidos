@@ -3,7 +3,10 @@
 <div class="card shadow-sm cartao-pagina">
   <div class="card-body">
     <h1 class="h4">Confirme a devolução</h1>
-    <p><strong>Item:</strong> {{ item.descricao }}</p>
+    <p><strong>Nome do Objeto:</strong> {{ item.descricao }}</p>
+    {% if item.observacoes %}
+      <p><strong>Descrição:</strong> {{ item.observacoes }}</p>
+    {% endif %}
     <p><strong>Matrícula da pessoa responsável pela retirada:</strong> {{ matricula }}</p>
     <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
     <form method="post">

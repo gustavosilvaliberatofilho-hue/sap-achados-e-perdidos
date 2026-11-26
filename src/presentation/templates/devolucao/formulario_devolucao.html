@@ -8,7 +8,10 @@
         {% if item.foto %}
           <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3">
         {% endif %}
-        <p><strong>Descrição:</strong> {{ item.descricao }}</p>
+        <p><strong>Nome do Objeto:</strong> {{ item.descricao }}</p>
+        {% if item.observacoes %}
+          <p><strong>Descrição:</strong> {{ item.observacoes }}</p>
+        {% endif %}
         <p><strong>Situação:</strong> {{ item.status_atual }}</p>
         <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
       </div>

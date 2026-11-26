@@ -7,6 +7,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 
+from src.domain.registro_objeto import LIMITE_NOME_OBJETO
 from src.infrastructure.models import (
     HistoricoAlteracao,
     Local,
@@ -127,6 +128,8 @@ def test_formulario_abre_com_dados_atuais_e_sem_campo_de_local(client, usuario_a
     assert 'id="foto-atual"' in conteudo
     assert CAMINHO_ANTERIOR in conteudo
     assert "Nome do Objeto" in conteudo
+    assert 'maxlength="150"' in conteudo
+    assert "Até 150 caracteres." in conteudo
     assert 'value="Garrafa azul"' in conteudo
     assert 'id="local-atual"' in conteudo
     assert "Biblioteca" in conteudo
@@ -214,6 +217,25 @@ def test_campos_obrigatorios_bloqueiam_edicao(client, usuario_admin, objeto_edic
     assert resposta.status_code == 200
     assert "Preencha o nome do objeto e a data." in mensagens(resposta)
     assert "Preencha o nome do objeto e a data." in resposta.content.decode()
+    objeto_edicao.refresh_from_db()
+    assert objeto_edicao.descricao == "Garrafa azul"
+    assert not historicos(objeto_edicao)
+    assert estado_preservado(objeto_edicao) == antes
+
+
+@pytest.mark.django_db
+def test_nome_objeto_acima_do_limite_bloqueia_edicao(client, usuario_admin, objeto_edicao):
+    # RN04, RN16 - o limite do cadastro também vale na edição, sem gravar histórico
+    antes = estado_preservado(objeto_edicao)
+    client.force_login(usuario_admin)
+
+    resposta = client.post(
+        reverse("editar_objeto", args=[objeto_edicao.id_objeto]),
+        dados_edicao(descricao="N" * (LIMITE_NOME_OBJETO + 1)),
+    )
+
+    assert resposta.status_code == 200
+    assert "O nome do objeto deve ter no máximo 150 caracteres." in mensagens(resposta)
     objeto_edicao.refresh_from_db()
     assert objeto_edicao.descricao == "Garrafa azul"
     assert not historicos(objeto_edicao)

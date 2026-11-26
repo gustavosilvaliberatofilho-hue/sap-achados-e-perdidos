@@ -54,6 +54,7 @@ Funcionalidade: Consultar e pesquisar objetos cadastrados
     Então o sistema exibe apenas o item "Carregador USB-C"
 
   Cenário: Visualizar detalhes do objeto para identificação (R03)
+    Dado que o item "Garrafa térmica azul" tem observações "Encontrada ao lado da biblioteca"
     Dado que um usuário entrou no sistema
     Quando ele abre os detalhes do item "Garrafa térmica azul"
     Então ele vê o rótulo "Nome do Objeto", a data, a foto e a situação atual

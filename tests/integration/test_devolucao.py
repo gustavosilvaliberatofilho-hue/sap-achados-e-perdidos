@@ -95,6 +95,26 @@ def test_admin_ve_botao_apenas_em_itens_disponivel_e_solicitado(
 
 
 @pytest.mark.django_db
+def test_telas_de_devolucao_separam_nome_e_descricao(client, usuario_admin, objeto_devolucao):
+    # RN08, RN17 - o SADI vê o nome do objeto e as observações detalhadas
+    objeto_devolucao.observacoes = "Garrafa com tampa azul e etiqueta da biblioteca."
+    objeto_devolucao.save(update_fields=["observacoes"])
+    client.force_login(usuario_admin)
+
+    formulario = client.get(url_formulario(objeto_devolucao)).content.decode()
+    assert "Nome do Objeto:" in formulario
+    assert "Garrafa térmica azul" in formulario
+    assert "Descrição:" in formulario
+    assert "Garrafa com tampa azul e etiqueta da biblioteca." in formulario
+
+    client.post(url_formulario(objeto_devolucao), {"matricula": "2025101001"})
+    confirmacao = client.get(url_confirmar(objeto_devolucao)).content.decode()
+    assert "Nome do Objeto:" in confirmacao
+    assert "Descrição:" in confirmacao
+    assert "Garrafa com tampa azul e etiqueta da biblioteca." in confirmacao
+
+
+@pytest.mark.django_db
 def test_devolucao_grava_solicitacao_retirada_objeto_e_historico(
     client, usuario_admin, objeto_devolucao
 ):

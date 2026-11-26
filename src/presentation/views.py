@@ -217,10 +217,12 @@ def historico_item_view(request, id_objeto):
 
 @login_obrigatorio
 def registrar_objeto_view(request):
-    # RN01, RN04, RN05, RN10 - ver docs/01-escopo-e-regras.md
+    # RN01, RN03, RN04, RN05, RN10, RN17 - ver docs/01-escopo-e-regras.md
+    observacoes = ""
     if request.method == "POST":
         descricao = request.POST.get("descricao", "")
         data_encontrado = request.POST.get("data_encontrado", "")
+        observacoes = request.POST.get("observacoes", "")
         try:
             id_local = int(request.POST.get("id_local") or 0) or None
         except (TypeError, ValueError):
@@ -233,6 +235,7 @@ def registrar_objeto_view(request):
                 id_usuario_cadastro=request.user.id_usuario,
                 perfil=request.user.perfil.nome,
                 arquivo_foto=request.FILES.get("foto"),
+                observacoes=observacoes,
             )
             messages.success(
                 request,
@@ -249,6 +252,8 @@ def registrar_objeto_view(request):
             "descricao": request.POST.get("descricao", ""),
             "data_encontrado": request.POST.get("data_encontrado", ""),
             "id_local": request.POST.get("id_local", ""),
+            "observacoes": observacoes,
+            "perfil": request.user.perfil.nome,
         },
     )
 

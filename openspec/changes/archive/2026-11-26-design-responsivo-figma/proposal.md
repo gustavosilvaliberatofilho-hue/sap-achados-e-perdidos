@@ -12,7 +12,7 @@ A referência visual foi enviada na conversa e não está versionada; `docs/desi
 - Manter o layout vertical compacto do Figma em larguras até 768px.
 - Adaptar o mesmo conteúdo para larguras acima de 768px, inclusive no modo "Para computador" do navegador mobile: navegação superior, container largo responsivo, grades de cards e indicadores e colunas em detalhes e formulários.
 - Preservar integralmente rotas, identificadores, nomes de campos, textos e mensagens exigidos pelos testes; a visibilidade por perfil e as regras RN01–RN03, RN08, RN14–RN16 e RN18 continuam sendo as mesmas.
-- Preservar o rótulo "Nome do Objeto", o campo "Descrição" visível apenas para `ADMIN_SADI`, a edição sem alterar o local cadastrado e a exibição de datas e horas no fuso de Brasília.
+- Preservar o rótulo "Nome do Objeto", o campo "Descrição" preenchível por ambos os perfis no cadastro e visível apenas para `ADMIN_SADI` em consulta, detalhe e histórico, a edição sem alterar o local cadastrado e a exibição de datas e horas no fuso de Brasília.
 - Adicionar verificações de interface para os cenários de F01–F07 em `tests/e2e/features/`, sem alterar o comportamento dos cenários existentes.
 
 **BREAKING**: nenhuma. Rotas, contratos de dados e textos dos testes permanecem inalterados.

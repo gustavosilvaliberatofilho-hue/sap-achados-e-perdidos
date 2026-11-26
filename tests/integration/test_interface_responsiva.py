@@ -61,3 +61,50 @@ def test_barra_de_navegacao_nao_adiciona_forms_na_tela_somente_leitura(
     assert 'class="barra-sistema"' in conteudo
     assert "ADMIN_SADI" in conteudo
     assert "<form" not in conteudo
+
+
+def _bloco_acoes(conteudo, classe):
+    inicio = conteudo.index(f'class="bloco-acoes {classe}"')
+    return conteudo[inicio : conteudo.index("</section>", inicio)]
+
+
+@pytest.mark.django_db
+def test_detalhe_organiza_acoes_em_blocos_para_admin(
+    client, usuario_admin, objeto_devolucao
+):
+    client.force_login(usuario_admin)
+    conteudo = client.get(
+        reverse("detalhe_item", args=[objeto_devolucao.id_objeto])
+    ).content.decode()
+
+    bloco_situacao = _bloco_acoes(conteudo, "bloco-acoes-situacao")
+    bloco_objeto = _bloco_acoes(conteudo, "bloco-acoes-objeto")
+    bloco_navegacao = _bloco_acoes(conteudo, "bloco-acoes-navegacao")
+
+    assert conteudo.index(bloco_situacao) < conteudo.index(bloco_objeto)
+    assert conteudo.index(bloco_objeto) < conteudo.index(bloco_navegacao)
+    assert 'id="situacao-nova"' in bloco_situacao
+    assert 'id="botao-alterar-situacao"' in bloco_situacao
+    assert 'id="botao-registrar-devolucao"' in bloco_objeto
+    assert 'id="botao-editar-objeto"' in bloco_objeto
+    assert conteudo.index('id="botao-registrar-devolucao"') < conteudo.index(
+        'id="botao-editar-objeto"'
+    )
+    assert 'id="botao-ver-historico"' in bloco_navegacao
+    assert ">Voltar</a>" in bloco_navegacao
+
+
+@pytest.mark.django_db
+def test_detalhe_da_comunidade_mantem_apenas_bloco_de_navegacao(
+    client, usuario_comunidade, objeto_devolucao
+):
+    client.force_login(usuario_comunidade)
+    conteudo = client.get(
+        reverse("detalhe_item", args=[objeto_devolucao.id_objeto])
+    ).content.decode()
+
+    assert "bloco-acoes-situacao" not in conteudo
+    assert "bloco-acoes-objeto" not in conteudo
+    assert "bloco-acoes-navegacao" in conteudo
+    assert 'id="botao-ver-historico"' not in conteudo
+    assert ">Voltar</a>" in conteudo

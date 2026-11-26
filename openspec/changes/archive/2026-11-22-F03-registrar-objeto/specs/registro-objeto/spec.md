@@ -29,12 +29,30 @@ O formulário "Novo registro" SHALL apresentar o campo `descricao` com o rótulo
 - **THEN** o sistema mostra "O nome do objeto deve ter no máximo 150 caracteres."
 - **AND** nenhum objeto e nenhuma mídia são gravados
 
+### Requirement: Descrição detalhada preenchida por ambos os perfis (F03, RN04, RN08, RN17, RN18)
+O formulário "Novo registro" SHALL apresentar `observacoes` com o rótulo "Descrição" e a ajuda "Detalhes opcionais visíveis apenas para o SADI." para `ADMIN_SADI` e `COMUNIDADE`. O servidor SHALL gravar o valor preenchido por qualquer um dos dois perfis; a consulta, a lista, o detalhe e o histórico SHALL exibir ou retornar `observacoes` somente para `ADMIN_SADI`.
+
+#### Scenario: ADMIN_SADI vê o campo de descrição no cadastro
+- **WHEN** um `ADMIN_SADI` abre a tela "Novo registro"
+- **THEN** ele vê o campo "Descrição" com o id `observacoes` ao lado do campo "Nome do Objeto"
+- **AND** a ajuda "Detalhes opcionais visíveis apenas para o SADI." aparece no formulário
+
+#### Scenario: COMUNIDADE vê o campo de descrição no cadastro
+- **WHEN** uma pessoa `COMUNIDADE` abre a tela "Novo registro"
+- **THEN** ela vê o campo "Descrição" com o id `observacoes` ao lado do campo "Nome do Objeto"
+- **AND** a ajuda "Detalhes opcionais visíveis apenas para o SADI." aparece no formulário
+
+#### Scenario: Descrição preenchida pela COMUNIDADE fica restrita ao SADI
+- **WHEN** uma pessoa `COMUNIDADE` envia um registro com `observacoes` preenchidas
+- **THEN** o sistema grava o objeto com `observacoes` preenchidas
+- **AND** consulta, detalhe e histórico não exibem nem retornam `observacoes` para `COMUNIDADE`
+
 ### Requirement: Contrato de dados do registro (F03, RN04)
-O registro SHALL gravar em `objeto` os campos `descricao`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e SHALL gravar em `midia` uma mídia do tipo `FOTO` com `id_objeto` e `caminho_arquivo`.
+O registro SHALL gravar em `objeto` os campos `descricao`, `observacoes`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e SHALL gravar em `midia` uma mídia do tipo `FOTO` com `id_objeto` e `caminho_arquivo`.
 
 #### Scenario: Gravação do objeto e da foto
 - **WHEN** a COMUNIDADE salva um objeto com descrição "Estojo preto com canetas", local cadastrado "Sala 12", data "08/10/2026" e foto "estojo.jpg"
-- **THEN** o sistema grava o objeto com `descricao`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e grava a mídia `FOTO` com `id_objeto` e `caminho_arquivo`
+- **THEN** o sistema grava o objeto com `descricao`, `observacoes`, `data_encontrado`, `id_local`, `id_usuario_cadastro` e `status_atual`, e grava a mídia `FOTO` com `id_objeto` e `caminho_arquivo`
 
 ### Requirement: Situação inicial conforme o perfil (F03, RN03, RN05, RN10)
 The system SHALL gravar o registro feito pela COMUNIDADE com `status_atual` `PENDENTE_CONFIRMACAO`, aguardando confirmação do `ADMIN_SADI`. The system SHALL gravar o registro feito pelo `ADMIN_SADI` já como `DISPONIVEL`, com `id_usuario_validador` preenchido com o servidor que registrou. A COMUNIDADE SHALL NOT confirmar registros, pois confirmar registro é ação exclusiva do `ADMIN_SADI` (RN03).
@@ -48,7 +66,7 @@ The system SHALL gravar o registro feito pela COMUNIDADE com `status_atual` `PEN
 - **THEN** o sistema grava o objeto com `status_atual` `DISPONIVEL` e `id_usuario_validador` preenchido com o servidor do SADI
 
 ### Requirement: Tela de registros pendentes (F03, RN03, RN05)
-The system SHALL exibir a tela "Registros pendentes" apenas para `ADMIN_SADI`, com foto, descrição, local e data de cada registro aguardando confirmação. A COMUNIDADE SHALL NOT acessar essa tela e SHALL receber "Você não tem permissão para acessar esta tela." (RN03).
+The system SHALL exibir a tela "Registros pendentes" apenas para `ADMIN_SADI`, com foto, nome do objeto, descrição detalhada quando houver, local e data de cada registro aguardando confirmação. A COMUNIDADE SHALL NOT acessar essa tela e SHALL receber "Você não tem permissão para acessar esta tela." (RN03).
 
 #### Scenario: Comunidade não confirma registro
 - **WHEN** a COMUNIDADE tenta abrir a tela "Registros pendentes"

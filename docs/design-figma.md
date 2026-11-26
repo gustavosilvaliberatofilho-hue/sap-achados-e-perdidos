@@ -21,8 +21,10 @@ teclado desenhado, a moldura do aparelho e outros artefatos de apresentação,
 ## Identidade visual
 
 - Nome do produto: **Achados e perdidos - IFMA**.
-- Paleta: verde institucional do IFMA como cor principal, com fundos claros e
-  branco para cartões e superfícies de leitura.
+- Paleta: verde institucional do IFMA como cor principal, fundo verde bem claro
+  e branco para cartões e superfícies de leitura.
+- Contornos reforçados em campos, cartões, tabelas, distintivos e opções; azul
+  para foco, ações secundárias e hover de lista; vermelho para risco e erros.
 - Cartões com cantos arredondados, sombra leve e espaçamento generoso.
 - Tipografia limpa, com hierarquia clara entre título da tela, título de cartão,
   texto de apoio e rótulos de campos.
@@ -43,7 +45,9 @@ estiverem disponíveis; este documento não inventa valores numéricos.
 | `verde-ifma-escuro` | Texto sobre fundo claro e hover/foco | Títulos, rótulos, navegação |
 | `fundo-claro` | Fundo das páginas | Corpo da página, atrás dos cartões |
 | `superficie` | Superfície de leitura | Cartões, tabelas, formulários |
-| `borda-suave` | Delimitação discreta | Bordas de cartões, campos e tabelas |
+| `borda-suave` | Delimitação legível | Bordas de cartões, campos e tabelas |
+| `azul-acento` | Foco, ações secundárias e opções ativas | Contorno de "Voltar", foco de campos, hover da lista |
+| `vermelho-alerta` | Risco e erro com texto explícito | "Recusar registro", mensagens de erro |
 | `texto-principal` | Conteúdo principal | Descrição do objeto, valores |
 | `texto-secundario` | Informação de apoio | Data, rótulos, ajuda |
 | `situacao-*` | Estado do item com texto complementar | "Disponível", "Solicitado", "Retirado", "Pendente de confirmação", "Recusado" |
@@ -75,7 +79,7 @@ estiverem disponíveis; este documento não inventa valores numéricos.
 | Seleção de perfil | `inicio` → `/inicio/` (`autenticacao/inicio.html`, `#perfil-usuario`) | Cartões empilhados para "Administrador do SADI" e "Membro da Comunidade" como identificação do perfil ativo | Cartões lado a lado; o perfil ativo é destacado, sem permitir troca de perfil |
 | Home da comunidade | `inicio` → `/inicio/` | Botões grandes em coluna: "Consultar itens", "Registrar objeto", "Sair" | Botões em grade, com "Consultar itens" como ação principal |
 | Busca/consulta | `consulta_itens` → `/consulta/` (`consulta/consulta_itens.html`) | Busca, filtro (quando permitido) e lista em coluna única; texto "Nenhum item encontrado." quando vazia | Busca e filtro na mesma linha; cards de itens em duas ou mais colunas |
-| Detalhe do item | `detalhe_item` → `/itens/<id>/` (`consulta/detalhe_item.html`) | Foto, "Nome do Objeto", data e situação em coluna; ações uma abaixo da outra | Foto em uma coluna e informações/ações em outra; rótulo "Descrição" e "Local encontrado" apenas para `ADMIN_SADI` (RN08) |
+| Detalhe do item | `detalhe_item` → `/itens/<id>/` (`consulta/detalhe_item.html`) | Foto, "Nome do Objeto", data e situação em coluna; ações separadas nos blocos "Fluxo do item", "Ações do objeto" e "Navegação" | Foto em uma coluna e informações/ações em outra; "Nova situação" com "Alterar situação" na mesma linha, ações do objeto e navegação em grade curta; rótulo "Descrição" e "Local encontrado" apenas para `ADMIN_SADI` (RN08) |
 | Painel SADI | `inicio` → `/inicio/` com `#botao-registros-pendentes` e `#botao-consultar-historico` | Indicadores e atalhos empilhados | Indicadores em grade e atalhos lado a lado, mantendo a ordem dos botões |
 | Gerenciar itens | `registros_pendentes` → `/registros-pendentes/` e `consulta_historico_geral` → `/consultar-historico/` | Um cartão por registro; botões "Confirmar registro" e "Recusar registro" no mesmo cartão; histórico em tabela rolável | Cartões em grade; tabelas com colunas legíveis e cabeçalhos claros |
 | Registrar item | `registrar_objeto` → `/registrar-objeto/` (`registro/novo_registro.html`) | Campos "Nome do Objeto", "Local", "Data", "Foto do objeto" em coluna; botão "Registrar objeto" no fim | Formulário em duas colunas: dados textuais à esquerda, foto e ajuda à direita |
@@ -125,15 +129,18 @@ A mudança é somente de apresentação. Devem permanecer intactos:
   formulários `method="get"` na consulta de histórico e ausência de formulário
   `method="post"` nas telas somente leitura.
 - Textos exatos dos testes, incluindo "Nome do Objeto", "Descrição",
-  "Até 150 caracteres.", "Busca por descrição", "Busca por descrição ou local",
+  "Até 150 caracteres.", "Detalhes opcionais visíveis apenas para o SADI.",
+  "Busca por descrição", "Busca por descrição ou local",
   "Local encontrado", "Nenhum item encontrado.", "Registrar objeto",
   "Confirmar registro", "Recusar registro", "Registrar devolução",
   "Alterar situação", "Ver histórico", "Salvar alterações" e todas as mensagens
   de erro e sucesso.
-- Permissões e visibilidade: comunidade vê apenas itens "Disponível", sem local,
-  sem campo "Descrição" e sem ações do SADI; `ADMIN_SADI` vê local, observações e
-  ações permitidas. O campo "Descrição" com observações detalhadas aparece só
-  para o SADI (RN08).
+- Permissões e visibilidade: no cadastro, comunidade e `ADMIN_SADI` preenchem o
+  campo "Descrição"; depois do cadastro, a comunidade vê apenas itens
+  "Disponível", sem local, sem "Descrição" e sem ações do SADI, e o
+  `ADMIN_SADI` vê local, observações e ações permitidas. O campo "Descrição" com
+  observações detalhadas aparece só para o SADI em consulta, detalhe e histórico
+  (RN08, RN17).
 - Edição: local cadastrado exibido apenas como informação, sem campo para
   alterá-lo (RN15); situação, validador e histórico preservados.
 - Datas e horas apresentadas em `America/Sao_Paulo` (horário de Brasília),

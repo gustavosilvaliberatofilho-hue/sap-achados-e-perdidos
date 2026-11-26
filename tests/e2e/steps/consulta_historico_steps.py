@@ -83,6 +83,14 @@ def step_tela_mostra_bloco(context, bloco):
     assert context.page.locator(f"#bloco-{id_bloco}").count() == 1, conteudo
 
 
+@then('a tela "Histórico do item" mostra "Descrição" com "{observacoes}"')
+def step_historico_mostra_descricao(context, observacoes):
+    # RN08, RN17 - a descrição detalhada aparece apenas na tela restrita ao SADI
+    conteudo = context.page.content()
+    assert "Descrição" in conteudo, "histórico não mostra o rótulo da descrição"
+    assert observacoes in conteudo, "histórico não mostra as observações do item"
+
+
 @then(
     'o bloco "Retiradas" mostra a matrícula "{matricula}" em "matricula_retirante", '
     'o servidor "{servidor}" em "id_usuario_sadi", a data e a hora "{data_hora}" em '

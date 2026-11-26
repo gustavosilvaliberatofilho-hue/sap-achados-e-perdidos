@@ -4,6 +4,9 @@
   <div class="card-body">
     <h1 class="h4">Histórico do item</h1>
     <p>Item: <strong>{{ item.descricao }}</strong></p>
+    {% if item.observacoes %}
+      <p>Descrição: <strong>{{ item.observacoes }}</strong></p>
+    {% endif %}
     <p>Somente leitura. Este histórico não pode ser alterado nem apagado.</p>
 
     <div class="historico-layout">

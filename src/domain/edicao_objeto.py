@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from src.domain.autenticacao import usuario_pode_acessar_acao_administrativa
+from src.domain.registro_objeto import validar_tamanho_nome_objeto
 
 MENSAGEM_SUCESSO = "Objeto atualizado com sucesso."
 MENSAGEM_CAMPOS_OBRIGATORIOS = "Preencha o nome do objeto e a data."
@@ -48,6 +49,8 @@ def validar_dados_edicao(descricao: str, data_encontrado: str) -> None:
     # RN04, RN15, RN18 - a edição valida nome do objeto e data; o local é preservado
     if not str(descricao or "").strip() or not str(data_encontrado or "").strip():
         raise DadosEdicaoInvalidos()
+    # RN04 - o nome do objeto mantém o mesmo limite do cadastro
+    validar_tamanho_nome_objeto(str(descricao))
 
 
 def formatar_data(data_encontrado: str) -> str:

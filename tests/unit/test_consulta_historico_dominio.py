@@ -143,7 +143,11 @@ def test_ordenar_itens_com_historico_da_mais_recente_para_a_mais_antiga():
 
 
 def _preparar_banco_falso(monkeypatch, retiradas=(), alteracoes=()):
-    objeto = SimpleNamespace(id_objeto=9, descricao="Carregador USB-C")
+    objeto = SimpleNamespace(
+        id_objeto=9,
+        descricao="Carregador USB-C",
+        observacoes="Detalhes internos do SADI.",
+    )
     monkeypatch.setattr(
         servico.Objeto.objects,
         "select_related",
@@ -210,6 +214,7 @@ def test_servico_monta_os_blocos_para_o_admin(monkeypatch):
     resultado = servico.consultar_historico(9, "ADMIN_SADI")
 
     assert resultado["item"]["descricao"] == "Carregador USB-C"
+    assert resultado["item"]["observacoes"] == "Detalhes internos do SADI."
     assert resultado["retiradas"][0]["matricula_retirante"] == "2025101001"
     assert resultado["retiradas"][0]["status_solicitacao"] == "CONCLUIDA"
     assert resultado["mensagem_sem_retirada"] == ""

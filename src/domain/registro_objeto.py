@@ -103,6 +103,11 @@ def pode_confirmar_registro(perfil: str, situacao: str) -> bool:
     return perfil == PERFIL_ADMIN_SADI and situacao == SITUACAO_PENDENTE
 
 
+def pode_preencher_observacoes(perfil: str) -> bool:
+    # RN04, RN17 - ambos os perfis preenchem a descrição detalhada; a leitura é restrita ao SADI
+    return perfil in (PERFIL_COMUNIDADE, PERFIL_ADMIN_SADI)
+
+
 def alteracoes_da_confirmacao(
     id_objeto: int,
     id_usuario: int,

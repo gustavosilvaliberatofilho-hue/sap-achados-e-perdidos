@@ -52,6 +52,7 @@ LOCAIS_SEED = [
 OBJETOS_SEED = [
     {
         "descricao": "Garrafa térmica azul",
+        "observacoes": "Garrafa Termolar de 500ml, com tampa azul e pequeno risco na lateral.",
         "data_encontrado": "2026-10-05",
         "status_atual": "DISPONIVEL",
         "local": "Biblioteca",
@@ -59,6 +60,7 @@ OBJETOS_SEED = [
     },
     {
         "descricao": "Caderno de Informática",
+        "observacoes": "Caderno capa dura, folhas pautadas e etiqueta com o número 2026.",
         "data_encontrado": "2026-10-06",
         "status_atual": "DISPONIVEL",
         "local": "Sala 04",
@@ -66,6 +68,7 @@ OBJETOS_SEED = [
     },
     {
         "descricao": "Calculadora científica",
+        "observacoes": "Calculadora preta com capa e display com poucas marcas de uso.",
         "data_encontrado": "2026-10-11",
         "status_atual": "DISPONIVEL",
         "local": "Biblioteca",
@@ -73,6 +76,7 @@ OBJETOS_SEED = [
     },
     {
         "descricao": "Carregador USB-C",
+        "observacoes": "Carregador preto com cabo de aproximadamente um metro.",
         "data_encontrado": "2026-10-01",
         "status_atual": "RETIRADO",
         "local": "Refeitório",
@@ -80,6 +84,7 @@ OBJETOS_SEED = [
     },
     {
         "descricao": "Chave com chaveiro verde",
+        "observacoes": "Chave única presa em chaveiro de tecido verde.",
         "data_encontrado": "2026-10-07",
         "status_atual": "SOLICITADO",
         "local": "Portaria",
@@ -87,6 +92,7 @@ OBJETOS_SEED = [
     },
     {
         "descricao": "Mochila azul",
+        "observacoes": "Mochila azul com dois compartimentos e alça ajustável.",
         "data_encontrado": "2026-11-10",
         "status_atual": "SOLICITADO",
         "local": "Sala 04",
@@ -172,6 +178,7 @@ class Command(BaseCommand):
                 data_encontrado=dados["data_encontrado"],
                 defaults={
                     "status_atual": dados["status_atual"],
+                    "observacoes": dados.get("observacoes", ""),
                     "local": locais[dados["local"]],
                     "usuario_cadastro": cadastrante,
                     "usuario_validador": validador

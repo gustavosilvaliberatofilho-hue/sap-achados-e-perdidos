@@ -26,6 +26,8 @@ def obter_item_para_devolucao(id_objeto):
     return {
         "id_objeto": objeto.id_objeto,
         "descricao": objeto.descricao,
+        # RN08, RN17 - a descrição detalhada aparece somente nas telas do ADMIN_SADI
+        "observacoes": objeto.observacoes or "",
         "local_nome": objeto.local.nome,
         "data_encontrado": objeto.data_encontrado,
         "status_atual": objeto.status_atual,

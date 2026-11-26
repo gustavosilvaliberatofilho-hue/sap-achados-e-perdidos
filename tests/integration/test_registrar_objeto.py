@@ -42,9 +42,10 @@ def mensagens(resposta):
     return [mensagem.message for mensagem in get_messages(resposta.wsgi_request)]
 
 
-def criar_pendente(local, usuario, descricao):
+def criar_pendente(local, usuario, descricao, observacoes=""):
     objeto = Objeto.objects.create(
         descricao=descricao,
+        observacoes=observacoes,
         data_encontrado="2026-10-08",
         status_atual="PENDENTE_CONFIRMACAO",
         local=local,
@@ -95,6 +96,19 @@ def test_formulario_oferece_locais_cadastrados(client, request, perfil, local_re
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("fixture_perfil", ["usuario_comunidade", "usuario_admin"])
+def test_formulario_de_registro_mostra_descricao_para_ambos_os_perfis(
+    client, request, fixture_perfil, local_registro
+):
+    # RN04, RN17 - ambos os perfis preenchem; a leitura posterior é restrita ao SADI
+    client.force_login(request.getfixturevalue(fixture_perfil))
+    conteudo = client.get(reverse("registrar_objeto")).content.decode()
+    assert 'id="observacoes"' in conteudo
+    assert '<label for="observacoes" class="form-label">Descrição</label>' in conteudo
+    assert "Detalhes opcionais visíveis apenas para o SADI." in conteudo
+
+
+@pytest.mark.django_db
 def test_comunidade_registra_pendente_com_foto(
     client, usuario_comunidade, local_registro, media_root
 ):
@@ -132,6 +146,46 @@ def test_admin_registra_disponivel_com_validador(
     assert objeto.status_atual == "DISPONIVEL"
     assert objeto.usuario_validador_id == usuario_admin.id_usuario
     assert Midia.objects.filter(objeto=objeto, tipo_midia="FOTO").exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("fixture_perfil", ["usuario_admin", "usuario_comunidade"])
+def test_perfis_registram_descricao_detalhada(
+    client, request, fixture_perfil, local_registro, media_root
+):
+    # RN04, RN17 - ambos os perfis gravam a descrição detalhada no cadastro
+    client.force_login(request.getfixturevalue(fixture_perfil))
+    dados = dados_registro(local_registro)
+    dados["observacoes"] = "Estojo com canetas azuis e vermelhas."
+    resposta = client.post(reverse("registrar_objeto"), dados)
+
+    assert resposta.status_code == 302
+    objeto = Objeto.objects.get(descricao="Estojo preto com canetas")
+    assert objeto.observacoes == "Estojo com canetas azuis e vermelhas."
+
+
+@pytest.mark.django_db
+def test_comunidade_nao_ve_descricao_que_preenceu_no_cadastro(
+    client, usuario_comunidade, local_registro, media_root
+):
+    # RN08, RN17 - a comunidade preenche, mas não vê a descrição depois do cadastro
+    client.force_login(usuario_comunidade)
+    dados = dados_registro(local_registro)
+    dados["observacoes"] = "Detalhe preenchido pela comunidade."
+    resposta = client.post(reverse("registrar_objeto"), dados)
+
+    assert resposta.status_code == 302
+    objeto = Objeto.objects.get(descricao="Estojo preto com canetas")
+    assert objeto.observacoes == "Detalhe preenchido pela comunidade."
+    objeto.status_atual = "DISPONIVEL"
+    objeto.save(update_fields=["status_atual"])
+
+    detalhe = client.get(reverse("detalhe_item", args=[objeto.id_objeto])).content.decode()
+    assert "Descrição" not in detalhe
+    assert "Detalhe preenchido pela comunidade." not in detalhe
+    consulta = client.get(reverse("consulta_itens")).content.decode()
+    assert "Descrição" not in consulta
+    assert "Detalhe preenchido pela comunidade." not in consulta
 
 
 @pytest.mark.django_db
@@ -247,7 +301,12 @@ def test_comunidade_nao_acessa_registros_pendentes_nem_confirma(
 @pytest.mark.django_db
 def test_admin_ve_apenas_registros_pendentes(client, usuario_admin, usuario_comunidade, local_registro):
     # RN03, RN05 - ver docs/01-escopo-e-regras.md
-    pendente = criar_pendente(local_registro, usuario_comunidade, "Mochila pendente")
+    pendente = criar_pendente(
+        local_registro,
+        usuario_comunidade,
+        "Mochila pendente",
+        observacoes="Mochila preta com alça rasgada.",
+    )
     Objeto.objects.create(
         descricao="Item já disponível",
         data_encontrado="2026-10-08",
@@ -261,6 +320,7 @@ def test_admin_ve_apenas_registros_pendentes(client, usuario_admin, usuario_comu
 
     assert "Registros pendentes" in conteudo
     assert "Mochila pendente" in conteudo
+    assert "Descrição: Mochila preta com alça rasgada." in conteudo
     assert "Sala 12" in conteudo
     assert "2026-10-08" in conteudo
     assert "/media/objetos/pendente.jpg" in conteudo

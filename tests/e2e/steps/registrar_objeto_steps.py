@@ -78,6 +78,16 @@ def step_ajuda_nome_objeto_visivel(context):
     assert context.page.get_by_text("Até 150 caracteres.", exact=True).is_visible()
 
 
+@then('o campo "Descrição" fica visível no formulário de registro')
+def step_campo_descricao_visivel_no_registro(context):
+    # RN04, RN17 - ambos os perfis preenchem; a leitura posterior é restrita ao SADI
+    campo = context.page.get_by_label("Descrição", exact=True)
+    assert campo.is_visible()
+    assert context.page.get_by_text(
+        "Detalhes opcionais visíveis apenas para o SADI.", exact=True
+    ).is_visible()
+
+
 @when("ele tenta registrar um objeto com nome de 151 caracteres")
 def step_registra_nome_objeto_longo(context):
     # RN04 - ver docs/01-escopo-e-regras.md

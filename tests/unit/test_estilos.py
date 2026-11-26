@@ -8,6 +8,8 @@ def test_estilos_definem_tokens_e_breakpoint_unico_de_computador():
     # RN18 - ver docs/01-escopo-e-regras.md
     css = ESTILOS.read_text(encoding="utf-8")
     assert "--verde-primario" in css
+    assert "--azul-primario" in css
+    assert "--vermelho-primario" in css
     assert "--cor-fundo" in css
     assert "@media (min-width: 769px)" in css
     assert "@media (max-width" not in css

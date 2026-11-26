@@ -11,6 +11,11 @@
         <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
       </div>
       <div class="mb-3 campo-texto">
+        <label for="observacoes" class="form-label">Descrição</label>
+        <textarea id="observacoes" name="observacoes" class="form-control" rows="3" aria-describedby="observacoes-ajuda">{{ observacoes }}</textarea>
+        <div id="observacoes-ajuda" class="form-text">Detalhes opcionais visíveis apenas para o SADI.</div>
+      </div>
+      <div class="mb-3 campo-texto">
         <label for="id_local" class="form-label">Local</label>
         <select id="id_local" name="id_local" class="form-select">
           <option value="">Escolha o local</option>

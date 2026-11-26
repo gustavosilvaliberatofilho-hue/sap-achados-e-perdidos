@@ -13,7 +13,8 @@
       {% csrf_token %}
       <div class="mb-3 campo-texto">
         <label for="descricao" class="form-label">Nome do Objeto</label>
-        <input id="descricao" name="descricao" class="form-control" value="{{ item.descricao }}">
+        <input id="descricao" name="descricao" class="form-control" maxlength="150" aria-describedby="descricao-ajuda" value="{{ item.descricao }}">
+        <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
       </div>
       <div class="mb-3 campo-texto">
         <label for="data_encontrado" class="form-label">Data</label>

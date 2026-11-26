@@ -55,12 +55,12 @@ The system SHALL permitir pesquisar objetos por descrição para todos os perfis
 - **THEN** o sistema exibe apenas o item "Carregador USB-C"
 
 ### Requirement: Visualização detalhada por perfil (F02, RN03, RN08, RN10)
-The system SHALL exibir as informações do objeto necessárias para identificação e acompanhamento, incluindo descrição completa, local encontrado, data, foto e situação atual. O local encontrado SHALL ser exibido no detalhe somente para `ADMIN_SADI`; para perfil `COMUNIDADE`, o detalhe SHALL exibir descrição completa, data, foto e situação atual, sem o local. The system SHALL bloquear o acesso ao detalhe de item que não esteja `DISPONIVEL` para perfil `COMUNIDADE` e SHALL permitir que `ADMIN_SADI` acesse detalhes de itens `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`.
+The system SHALL exibir as informações do objeto necessárias para identificação e acompanhamento, incluindo o nome do objeto com o rótulo "Nome do Objeto", data, foto e situação atual. O local encontrado e a descrição detalhada com o rótulo "Descrição" SHALL ser exibidos no detalhe somente para `ADMIN_SADI`, mesmo quando a comunidade tenha preenchido as observações no cadastro; para perfil `COMUNIDADE`, o detalhe SHALL exibir o nome do objeto, a data, a foto e a situação atual, sem o local e sem as observações detalhadas (RN08, RN17). The system SHALL bloquear o acesso ao detalhe de item que não esteja `DISPONIVEL` para perfil `COMUNIDADE` e SHALL permitir que `ADMIN_SADI` acesse detalhes de itens `DISPONIVEL`, `SOLICITADO` ou `RETIRADO`.
 
 #### Scenario: Visualizar detalhes do objeto para identificação (R03)
 - **WHEN** um usuário com perfil `COMUNIDADE` abre os detalhes do item "Garrafa térmica azul"
-- **THEN** ele vê a descrição completa, a data, a foto e a situação atual
-- **AND** ele não vê "Local:" no detalhe
+- **THEN** ele vê o rótulo "Nome do Objeto" com a descrição curta, a data, a foto e a situação atual
+- **AND** ele não vê "Local:" nem "Descrição" no detalhe
 
 #### Scenario: Comunidade acadêmica é bloqueada no detalhe de item RETIRADO (R03, R07, R10)
 - **WHEN** um usuário com perfil `COMUNIDADE` tenta abrir o detalhe do item "Carregador USB-C"
@@ -68,4 +68,4 @@ The system SHALL exibir as informações do objeto necessárias para identifica�
 
 #### Scenario: ADMIN_SADI abre detalhe de item RETIRADO (R03, R07, R10)
 - **WHEN** um servidor do SADI autenticado abre os detalhes do item "Carregador USB-C"
-- **THEN** ele vê a descrição completa, o local encontrado, a data, a foto e a situação atual
+- **THEN** ele vê o rótulo "Nome do Objeto" com a descrição curta, o rótulo "Descrição" com as observações detalhadas, o local encontrado, a data, a foto e a situação atual

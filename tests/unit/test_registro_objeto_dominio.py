@@ -13,6 +13,7 @@ from src.domain.registro_objeto import (
     alteracoes_da_confirmacao,
     id_validador_inicial,
     pode_confirmar_registro,
+    pode_preencher_observacoes,
     situacao_inicial,
     validar_campos_obrigatorios,
     validar_foto,
@@ -86,6 +87,12 @@ def test_apenas_admin_confirma_registro_pendente():
     assert pode_confirmar_registro("ADMIN_SADI", SITUACAO_PENDENTE) is True
     assert pode_confirmar_registro("COMUNIDADE", SITUACAO_PENDENTE) is False
     assert pode_confirmar_registro("ADMIN_SADI", SITUACAO_DISPONIVEL) is False
+
+
+def test_admin_e_comunidade_preenchem_observacoes_no_cadastro():
+    # RN04, RN17 - ambos os perfis preenchem; a leitura permanece restrita ao SADI
+    assert pode_preencher_observacoes("ADMIN_SADI") is True
+    assert pode_preencher_observacoes("COMUNIDADE") is True
 
 
 def test_confirmacao_gera_registro_de_auditoria():

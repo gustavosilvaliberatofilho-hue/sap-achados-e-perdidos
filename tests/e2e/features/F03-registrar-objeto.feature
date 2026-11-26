@@ -29,6 +29,18 @@ Funcionalidade: Registrar objeto encontrado no campus
     Então o campo "Nome do Objeto" permite no máximo 150 caracteres
     E a ajuda "Até 150 caracteres." fica visível
 
+  Cenário: Servidor do SADI vê a descrição detalhada no cadastro (R04)
+    Dado que um servidor do SADI entrou no sistema
+    Quando ele abre o formulário de registro de objeto
+    Então o campo "Nome do Objeto" permite no máximo 150 caracteres
+    E o campo "Descrição" fica visível no formulário de registro
+
+  Cenário: Comunidade vê e preenche a descrição detalhada no cadastro (R04)
+    Dado que Gustavo entrou no sistema com perfil "COMUNIDADE"
+    Quando ele abre o formulário de registro de objeto
+    Então o campo "Nome do Objeto" permite no máximo 150 caracteres
+    E o campo "Descrição" fica visível no formulário de registro
+
   Cenário: Nome do objeto acima de 150 caracteres é bloqueado (R04)
     Dado que Gustavo entrou no sistema com perfil "COMUNIDADE"
     Quando ele tenta registrar um objeto com nome de 151 caracteres

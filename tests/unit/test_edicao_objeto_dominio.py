@@ -17,6 +17,11 @@ from src.domain.edicao_objeto import (
     pode_editar_objeto,
     validar_dados_edicao,
 )
+from src.domain.registro_objeto import (
+    LIMITE_NOME_OBJETO,
+    MENSAGEM_NOME_OBJETO_LIMITE,
+    NomeObjetoMuitoLongo,
+)
 
 DATA_FIXA = datetime(2026, 11, 25, 10, 30, tzinfo=datetime_timezone.utc)
 CAMINHO_ANTERIOR = "/media/objetos/antigo.jpg"
@@ -104,6 +109,13 @@ def test_campos_obrigatorios_da_edicao(descricao, data_encontrado):
         validar_dados_edicao(descricao, data_encontrado)
     assert erro.value.mensagem == MENSAGEM_CAMPOS_OBRIGATORIOS
     assert erro.value.mensagem == "Preencha o nome do objeto e a data."
+
+
+def test_nome_objeto_acima_do_limite_e_bloqueado_na_edicao():
+    # RN04 - o limite do cadastro também vale para a edição
+    with pytest.raises(NomeObjetoMuitoLongo) as erro:
+        validar_dados_edicao("N" * (LIMITE_NOME_OBJETO + 1), "2026-10-05")
+    assert erro.value.mensagem == MENSAGEM_NOME_OBJETO_LIMITE
 
 
 def test_comparacao_campo_a_campo_com_todos_os_campos_do_contrato():

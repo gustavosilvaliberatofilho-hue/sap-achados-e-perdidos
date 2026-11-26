@@ -36,6 +36,14 @@ Funcionalidade: Interface responsiva para celular e computador
     Quando a janela passa a ter largura "390" e altura "844"
     Então a lista de itens usa uma coluna no celular
 
+  Cenário: Contraste visual no celular e no computador (RN18)
+    Dado que a janela do navegador tem largura "390" e altura "844"
+    E que um servidor do SADI entrou no sistema
+    Quando ele acessa a consulta de achados e perdidos
+    Então o fundo, os cartões, os campos e os botões têm contornos visíveis
+    Quando a janela passa a ter largura "1280" e altura "800"
+    Então o fundo, os cartões, os campos e os botões têm contornos visíveis
+
   Cenário: Detalhe e ações em computador (RN02, RN03, RN18)
     Dado que a janela do navegador tem largura "1280" e altura "800"
     E que um servidor do SADI entrou no sistema
@@ -44,6 +52,18 @@ Funcionalidade: Interface responsiva para celular e computador
     E o cartão de detalhe usa layout de computador
     E o botão "Editar objeto" e o botão "Voltar" estão visíveis
     E ele vê o rótulo "Descrição" no detalhe
+
+  Cenário: Blocos de ações do detalhe no celular e no computador (RN03, RN18)
+    Dado que a janela do navegador tem largura "390" e altura "844"
+    E que um servidor do SADI entrou no sistema
+    Quando ele abre os detalhes do item "Garrafa térmica azul"
+    Então o conteúdo da tela não tem rolagem horizontal
+    E os blocos de ações do detalhe ficam visíveis e separados
+    E os botões das ações do detalhe mantêm largura moderada
+    Quando a janela passa a ter largura "1280" e altura "800"
+    Então o conteúdo da tela não tem rolagem horizontal
+    E os blocos de ações do detalhe ficam visíveis e separados
+    E os botões das ações do detalhe mantêm largura moderada
 
   Cenário: Histórico em computador continua somente leitura (RN14, RN16, RN18)
     Dado que a janela do navegador tem largura "1280" e altura "800"

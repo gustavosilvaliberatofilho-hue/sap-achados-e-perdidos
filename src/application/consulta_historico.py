@@ -47,7 +47,12 @@ def consultar_historico(id_objeto, perfil):
     ]
 
     return {
-        "item": {"id_objeto": objeto.id_objeto, "descricao": objeto.descricao},
+        # RN08, RN17 - a descrição detalhada entra apenas no contexto restrito ao ADMIN_SADI
+        "item": {
+            "id_objeto": objeto.id_objeto,
+            "descricao": objeto.descricao,
+            "observacoes": objeto.observacoes or "",
+        },
         "retiradas": retiradas,
         "mensagem_sem_retirada": MENSAGEM_SEM_RETIRADA if not retiradas else "",
         "alteracoes": ordenar_alteracoes(alteracoes),

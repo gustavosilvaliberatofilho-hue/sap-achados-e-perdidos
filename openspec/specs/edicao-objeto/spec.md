@@ -10,11 +10,11 @@ registrado (RN03, RN09, RN15, RN16).
 
 ### Requirement: Abertura da tela de edição (RN03, RN15, RN18)
 
-The system SHALL exibir o botão "Editar objeto" no detalhe do item somente para `ADMIN_SADI`. O sistema SHALL abrir o formulário pelo caminho Início → "Consultar itens" → detalhe do item → "Editar objeto", com o rótulo "Nome do Objeto" preenchido, o rótulo "Descrição" com as observações, a data, a foto atual e o local cadastrado apenas como informação, sem campo editável para o local.
+The system SHALL exibir o botão "Editar objeto" no detalhe do item somente para `ADMIN_SADI`. O sistema SHALL abrir o formulário pelo caminho Início → "Consultar itens" → detalhe do item → "Editar objeto", com o rótulo "Nome do Objeto" preenchido e `maxlength="150"`, a ajuda "Até 150 caracteres.", o rótulo "Descrição" com as observações, a data, a foto atual e o local cadastrado apenas como informação, sem campo editável para o local.
 
 #### Scenario: ADMIN_SADI abre a edição pelo botão do detalhe
 - **WHEN** um `ADMIN_SADI` abre o detalhe de um item e usa o botão "Editar objeto"
-- **THEN** o formulário mostra "Nome do Objeto", "Descrição", a data, a foto atual e o local cadastrado sem campo para alterá-lo
+- **THEN** o formulário mostra "Nome do Objeto" com `maxlength="150"` e "Até 150 caracteres.", "Descrição", a data, a foto atual e o local cadastrado sem campo para alterá-lo
 
 #### Scenario: COMUNIDADE não vê o botão de edição
 - **WHEN** um usuário `COMUNIDADE` abre o detalhe de um item
@@ -60,6 +60,15 @@ The system SHALL exigir nome do objeto e data não vazios antes de salvar. Se al
 - **WHEN** o `ADMIN_SADI` salva a edição sem data
 - **THEN** o sistema rejeita a alteração com a mesma mensagem dos campos obrigatórios
 - **AND** o local cadastrado permanece com o valor anterior
+
+### Requirement: Limite do nome do objeto na edição (RN04, RN18)
+
+O formulário e o domínio da edição SHALL aplicar o mesmo limite de 150 caracteres do cadastro ao "Nome do Objeto". O sistema SHALL mostrar "O nome do objeto deve ter no máximo 150 caracteres." e não gravar alteração nem histórico quando o nome enviado ultrapassar o limite.
+
+#### Scenario: Nome do objeto acima do limite na edição
+- **WHEN** o `ADMIN_SADI` salva a edição com mais de 150 caracteres no "Nome do Objeto"
+- **THEN** o sistema mostra "O nome do objeto deve ter no máximo 150 caracteres."
+- **AND** o objeto e o histórico permanecem com os valores anteriores
 
 ### Requirement: Atualização somente dos campos modificados (RN04, RN15, RN16)
 

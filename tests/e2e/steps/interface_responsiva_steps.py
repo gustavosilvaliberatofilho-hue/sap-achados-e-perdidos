@@ -29,6 +29,45 @@ def step_folha_estilos_aplicada(context):
     assert cor.startswith("#")
 
 
+@then("o fundo, os cartões, os campos e os botões têm contornos visíveis")
+def step_contornos_visiveis(context):
+    context.page.locator(".form-control").first.focus()
+    context.page.wait_for_timeout(250)
+    resultado = context.page.evaluate(
+        """() => {
+            const raiz = getComputedStyle(document.documentElement);
+            const temCor = valor => valor
+                && valor !== "rgba(0, 0, 0, 0)"
+                && valor !== "transparent"
+                && valor !== "rgb(255, 255, 255)";
+            const temContorno = seletor => {
+                const elemento = document.querySelector(seletor);
+                if (!elemento) return false;
+                const estilo = getComputedStyle(elemento);
+                return parseFloat(estilo.borderTopWidth) >= 1
+                    && temCor(estilo.borderTopColor);
+            };
+            const campo = document.querySelector(".form-control");
+            return {
+                fundo: getComputedStyle(document.body).backgroundColor,
+                cartao: temContorno(".card"),
+                campo: temContorno(".form-control"),
+                botao: temContorno(".btn-outline-secondary"),
+                foco: getComputedStyle(campo).boxShadow,
+                azul: raiz.getPropertyValue("--azul-primario").trim(),
+                vermelho: raiz.getPropertyValue("--vermelho-primario").trim()
+            };
+        }"""
+    )
+    assert resultado["fundo"] != "rgb(255, 255, 255)", resultado
+    assert resultado["cartao"], resultado
+    assert resultado["campo"], resultado
+    assert resultado["botao"], resultado
+    assert "11, 92, 168" in resultado["foco"], resultado
+    assert resultado["azul"].startswith("#"), resultado
+    assert resultado["vermelho"].startswith("#"), resultado
+
+
 @then("o conteúdo da tela não tem rolagem horizontal")
 def step_sem_rolagem_horizontal(context):
     # RN18 - ver docs/01-escopo-e-regras.md
@@ -103,6 +142,25 @@ def step_botoes_visiveis(context, botao1, botao2):
     # RN03, RN18 - ver docs/01-escopo-e-regras.md
     for nome in (botao1, botao2):
         assert context.page.get_by_role("link", name=nome, exact=True).is_visible()
+
+
+@then("os blocos de ações do detalhe ficam visíveis e separados")
+def step_blocos_acoes_detalhe(context):
+    blocos = context.page.locator(".bloco-acoes")
+    assert blocos.count() == 3
+    posicoes = []
+    for bloco in blocos.all():
+        assert bloco.is_visible()
+        posicoes.append(bloco.bounding_box()["y"])
+    assert posicoes == sorted(posicoes)
+
+
+@then("os botões das ações do detalhe mantêm largura moderada")
+def step_botoes_acoes_detalhe_largura(context):
+    for botao in context.page.locator(".bloco-acoes .btn").all():
+        caixa = botao.bounding_box()
+        assert caixa is not None
+        assert 120 <= caixa["width"] <= 320
 
 
 @then("a busca do histórico e a tabela ficam visíveis")

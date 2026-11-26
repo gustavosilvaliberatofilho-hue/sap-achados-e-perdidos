@@ -41,7 +41,7 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 ### Lista de itens
 
-- Mostra foto, descrição, data e situação de cada item; o local aparece somente para o `ADMIN_SADI`.
+- Mostra foto, nome do objeto, data e situação de cada item; o local aparece somente para o `ADMIN_SADI`.
 - Para a comunidade acadêmica, mostra apenas itens com situação "Disponível", sem filtro de situação e sem "Local:" na lista.
 - Para o `ADMIN_SADI`, mostra itens com situação "Disponível", "Solicitado" ou "Retirado", com filtro de situação e com "Local:" na lista. Item "Solicitado" exibe "Solicitado há X dias" e, se X passar de 14, também "Prazo de 14 dias vencido".
 - Itens com situação "Pendente de confirmação" não aparecem na consulta.
@@ -68,6 +68,10 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 
 - Campo "Nome do Objeto" (descrição curta), com até 150 caracteres e ajuda
   visual discreta.
+- Campo "Descrição" (observações e características detalhadas), opcional para a
+  comunidade acadêmica e para o `ADMIN_SADI`, com a ajuda "Detalhes opcionais
+  visíveis apenas para o SADI." O valor preenchido aparece somente para o
+  `ADMIN_SADI` nas telas seguintes.
 - Campo de local onde o objeto foi encontrado.
 - Campo de data.
 - Campo para enviar a foto do objeto.
@@ -86,7 +90,8 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 ### Registros pendentes (SADI)
 
 - A tela é aberta pelo botão "Registros pendentes" da tela Início, navegando pelos botões, sem abrir endereço direto.
-- Lista os registros aguardando confirmação, com foto, descrição, local e data.
+- Lista os registros aguardando confirmação, com foto, nome do objeto, descrição
+  detalhada quando houver, local e data.
 - Botões "Confirmar registro" e, ao lado dele, "Recusar registro" em cada item, visíveis somente para `ADMIN_SADI`.
 - Ao confirmar, mostrar: "Registro confirmado. O item está disponível."
 - Ao recusar, usar o mesmo serviço de situação da F05, mostrar "Registro recusado.", remover o item da lista e registrar a mudança em `historico_alteracao` na mesma operação.
@@ -95,7 +100,7 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 ## Registrar devolução (F04)
 
 - Tela do SADI, aberta a partir do detalhe do item.
-- Mostra foto, descrição e situação do item.
+- Mostra foto, nome do objeto, descrição detalhada quando houver e situação do item.
 - Campo de matrícula da pessoa responsável pela retirada.
 - Botão "Registrar devolução".
 - Aviso: "A conferência do dono do objeto é feita por você. O sistema não
@@ -165,7 +170,8 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
   histórico foi aberto pela lista (`?origem=historico`). Se o acesso veio do
   detalhe do item ou da URL direta, o botão retorna para o detalhe do item.
 - A tela "Histórico do item" é somente leitura e tem os blocos "Retiradas" e
-  "Alterações".
+  "Alterações". O campo "Descrição" com as observações do objeto aparece nessa
+  tela somente para o `ADMIN_SADI`.
 - Bloco "Retiradas": mostra, para cada retirada, a matrícula do retirante em
   `matricula_retirante`, o servidor que entregou em `id_usuario_sadi`, a data e
   a hora em `data_hora_retirada` e a situação da solicitacao_retirada em
@@ -184,8 +190,8 @@ Depois de entrar, a pessoa vai para a tela inicial do seu perfil.
 ## Editar objeto (F07)
 
 - Tela do SADI, aberta a partir do detalhe do item.
-- Mostra o campo "Nome do Objeto", o campo "Descrição" com as observações
-  detalhadas, a data e a foto atual já preenchidos.
+- Mostra o campo "Nome do Objeto", com até 150 caracteres, o campo "Descrição"
+  com as observações detalhadas, a data e a foto atual já preenchidos.
 - Mostra o local cadastrado apenas como informação, sem campo para alterá-lo.
 - Botão "Salvar alterações".
 - Ao salvar, mostrar: "Objeto atualizado com sucesso."

@@ -112,6 +112,18 @@ The system SHALL exibir no bloco "Alterações", somente para leitura, os regist
 - **THEN** o bloco "Alterações" mostra campo alterado, valor anterior, valor novo, usuário e data/hora de cada registro
 - **AND** os registros aparecem da mais recente para a mais antiga, sem ação de editar ou apagar
 
+### Requirement: Descrição detalhada no histórico (RN08, RN17)
+The system SHALL exibir "Descrição" com as observações do item na tela "Histórico do item" somente para `ADMIN_SADI`. A tela é negada à `COMUNIDADE`, que SHALL NOT receber `observacoes` em nenhum contexto de histórico, mesmo tendo preenchido o campo no cadastro.
+
+#### Scenario: ADMIN_SADI vê a descrição detalhada no histórico
+- **WHEN** um `ADMIN_SADI` abre o histórico de um item com observações cadastradas
+- **THEN** a tela mostra "Descrição" com as observações do item
+
+#### Scenario: COMUNIDADE não recebe a descrição detalhada no histórico
+- **WHEN** uma pessoa `COMUNIDADE` força o endereço do histórico de um item com observações cadastradas por ela
+- **THEN** o sistema mostra "Você não tem permissão para acessar esta tela."
+- **AND** nenhuma observação é exibida
+
 ### Requirement: Imutabilidade do histórico (RN16)
 The system SHALL não alterar nem apagar registros de `historico_alteracao` em nenhuma funcionalidade e SHALL manter gatilhos equivalentes aos de `docs/database-schema.sql` que fazem `UPDATE` e `DELETE` nessa tabela falharem.
 
