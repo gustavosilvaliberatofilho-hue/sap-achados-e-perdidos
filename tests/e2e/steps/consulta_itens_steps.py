@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 
 from src.infrastructure.models import Local, Midia, Objeto, Perfil
 
-from auxiliares import abrir_consulta, abrir_detalhe_pela_lista
+from auxiliares import abrir_consulta, abrir_detalhe_pela_lista, foto_data_uri
 
 Usuario = get_user_model()
 
@@ -62,7 +62,7 @@ def step_objetos_cadastrados(context):
         Midia.objects.create(
             objeto=obj,
             tipo_midia="FOTO",
-            caminho_arquivo=f"/media/{obj.id_objeto}.jpg",
+            caminho_arquivo=foto_data_uri(),
             data_envio=f"{ano}-{mes}-{dia}T00:00:00Z",
         )
 

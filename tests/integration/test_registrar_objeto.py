@@ -1,3 +1,4 @@
+import base64
 from io import BytesIO
 
 import pytest
@@ -7,6 +8,7 @@ from django.urls import reverse
 from PIL import Image
 
 from src.domain.registro_objeto import LIMITE_NOME_OBJETO
+from src.infrastructure.armazenamento import PREFIXO_DATA_URI, converter_para_data_uri
 from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto
 
 
@@ -27,6 +29,11 @@ def foto_upload(nome="estojo.jpg"):
     imagem = BytesIO()
     Image.new("RGB", (8, 8), "black").save(imagem, format="JPEG")
     return SimpleUploadedFile(nome, imagem.getvalue(), content_type="image/jpeg")
+
+
+def foto_data_uri(cor="purple"):
+    # RN04 - o seed usa o mesmo formato gravado no cadastro
+    return converter_para_data_uri(Image.new("RGB", (8, 8), cor))
 
 
 def dados_registro(local):
@@ -55,7 +62,7 @@ def criar_pendente(local, usuario, descricao, observacoes=""):
     Midia.objects.create(
         objeto=objeto,
         tipo_midia="FOTO",
-        caminho_arquivo="/media/objetos/pendente.jpg",
+        caminho_arquivo=foto_data_uri(),
         data_envio="2026-10-08T00:00:00Z",
     )
     return objeto
@@ -129,8 +136,10 @@ def test_comunidade_registra_pendente_com_foto(
 
     midia = Midia.objects.get(objeto=objeto)
     assert midia.tipo_midia == "FOTO"
-    assert midia.caminho_arquivo.startswith("/media/objetos/")
-    assert (media_root / midia.caminho_arquivo.removeprefix("/media/")).is_file()
+    assert midia.caminho_arquivo.startswith(PREFIXO_DATA_URI)
+    with Image.open(BytesIO(base64.b64decode(midia.caminho_arquivo.split(",", 1)[1]))) as imagem:
+        assert imagem.format == "JPEG"
+    assert not (media_root / "objetos").exists()
 
 
 @pytest.mark.django_db
@@ -323,7 +332,7 @@ def test_admin_ve_apenas_registros_pendentes(client, usuario_admin, usuario_comu
     assert "Descrição: Mochila preta com alça rasgada." in conteudo
     assert "Sala 12" in conteudo
     assert "2026-10-08" in conteudo
-    assert "/media/objetos/pendente.jpg" in conteudo
+    assert pendente.midias.get().caminho_arquivo in conteudo
     assert "Item já disponível" not in conteudo
     assert f'href="{reverse("detalhe_item", args=[pendente.id_objeto])}"' in conteudo
     assert "Confirmar registro" in conteudo

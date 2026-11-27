@@ -1,3 +1,4 @@
+import base64
 from datetime import datetime
 from io import BytesIO
 
@@ -8,6 +9,7 @@ from django.urls import reverse
 from PIL import Image
 
 from src.domain.registro_objeto import LIMITE_NOME_OBJETO
+from src.infrastructure.armazenamento import PREFIXO_DATA_URI, converter_para_data_uri
 from src.infrastructure.models import (
     HistoricoAlteracao,
     Local,
@@ -17,7 +19,7 @@ from src.infrastructure.models import (
     SolicitacaoRetirada,
 )
 
-CAMINHO_ANTERIOR = "/media/objetos/atual.jpg"
+CAMINHO_ANTERIOR = converter_para_data_uri(Image.new("RGB", (10, 10), "yellow"))
 
 
 @pytest.fixture
@@ -277,8 +279,10 @@ def test_nova_foto_substitui_atual_e_fica_registrada(client, usuario_admin, obje
     assert "Objeto atualizado com sucesso." in mensagens(resposta)
     midia = Midia.objects.get(objeto=objeto_edicao)
     assert midia.caminho_arquivo != CAMINHO_ANTERIOR
-    assert midia.caminho_arquivo.startswith("/media/objetos/")
-    assert (media_root / midia.caminho_arquivo.removeprefix("/media/")).is_file()
+    assert midia.caminho_arquivo.startswith(PREFIXO_DATA_URI)
+    with Image.open(BytesIO(base64.b64decode(midia.caminho_arquivo.split(",", 1)[1]))) as imagem:
+        assert imagem.format == "JPEG"
+    assert not (media_root / "objetos").exists()
     assert estado_preservado(objeto_edicao) == antes
     registro = historicos(objeto_edicao)[0]
     assert (registro.campo_alterado, registro.valor_anterior, registro.valor_novo) == (

@@ -1,8 +1,19 @@
 import pytest
 from django.urls import reverse
+from PIL import Image
 
 from src.application.consulta_itens import buscar_itens, listar_itens, obter_detalhe_item
+from src.infrastructure.armazenamento import PREFIXO_DATA_URI, converter_para_data_uri
 from src.infrastructure.models import Local, Midia, Objeto, Usuario
+
+
+def foto_data_uri(cor):
+    # RN04, RN08 - a consulta recebe a imagem embutida pela mídia
+    return converter_para_data_uri(Image.new("RGB", (8, 8), cor))
+
+
+FOTO_GARRAFA = foto_data_uri("blue")
+FOTO_CARREGADOR = foto_data_uri("black")
 
 
 @pytest.fixture
@@ -44,13 +55,13 @@ def dados_consulta_perfis(db, perfis):
         "2026-10-05",
         "DISPONIVEL",
         biblioteca,
-        "/media/g.jpg",
+        FOTO_GARRAFA,
         "Encontrada ao lado da biblioteca",
     )
-    cria("Caderno de Informática", "2026-10-06", "DISPONIVEL", sala, "/media/c.jpg")
-    cria("Chave com chaveiro verde", "2026-10-07", "SOLICITADO", portaria, "/media/ch.jpg")
-    cria("Carregador USB-C", "2026-10-01", "RETIRADO", refeitorio, "/media/u.jpg")
-    cria("Mochila preta", "2026-10-08", "PENDENTE_CONFIRMACAO", portaria, "/media/m.jpg")
+    cria("Caderno de Informática", "2026-10-06", "DISPONIVEL", sala, foto_data_uri("brown"))
+    cria("Chave com chaveiro verde", "2026-10-07", "SOLICITADO", portaria, foto_data_uri("green"))
+    cria("Carregador USB-C", "2026-10-01", "RETIRADO", refeitorio, FOTO_CARREGADOR)
+    cria("Mochila preta", "2026-10-08", "PENDENTE_CONFIRMACAO", portaria, foto_data_uri("gray"))
     return {"comunidade": comunidade, "admin": admin}
 
 
@@ -139,7 +150,8 @@ def test_detalhe_item(client, dados_consulta):
     assert "Descrição" not in conteudo
     assert "Encontrada ao lado da biblioteca" not in conteudo
     assert "2026-10-05" in conteudo
-    assert "/media/g.jpg" in conteudo
+    assert FOTO_GARRAFA in conteudo
+    assert PREFIXO_DATA_URI in conteudo
     assert "DISPONIVEL" in conteudo
 
 
@@ -222,7 +234,7 @@ def test_admin_abre_detalhe_de_item_retirado(client, dados_consulta_perfis):
     assert "Carregador USB-C" in resp.content.decode()
     assert "Nome do Objeto" in conteudo
     assert "Refeitório" in conteudo
-    assert "/media/u.jpg" in conteudo
+    assert FOTO_CARREGADOR in conteudo
     assert "RETIRADO" in conteudo
 
 

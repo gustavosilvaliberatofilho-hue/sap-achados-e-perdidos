@@ -112,18 +112,18 @@ The system SHALL configurar `TIME_ZONE = "America/Sao_Paulo"` com `USE_TZ = True
 - **THEN** a tela de histórico mostra a data/hora convertida para `America/Sao_Paulo`
 - **AND** a consulta geral de histórico usa a mesma conversão
 
-### Requirement: Foto atual e substituição (RN04, RN15, RN16)
+### Requirement: Substituição da foto na edição (F07, RN04, RN15, RN16)
 
-The system SHALL manter a foto atual quando nenhuma nova imagem for enviada. Quando o `ADMIN_SADI` enviar uma nova foto válida, o sistema SHALL atualizar o caminho da mídia e SHALL registrar a diferença de `caminho_arquivo` no histórico. O objeto SHALL sempre permanecer com pelo menos uma foto.
+O sistema SHALL manter a foto atual quando nenhuma nova imagem for enviada. Quando o `ADMIN_SADI` enviar nova imagem válida, o sistema SHALL gravar o Data URI correspondente na mídia e SHALL registrar a diferença de `caminho_arquivo` em `historico_alteracao` com usuário, data, hora e id do objeto. A edição SHALL NOT gravar arquivo local em `media/`. O objeto SHALL sempre permanecer com pelo menos uma foto.
 
 #### Scenario: Edição sem nova foto
 - **WHEN** o `ADMIN_SADI` salva alterações sem escolher nova foto
-- **THEN** o caminho da foto atual é mantido e nenhuma linha de `caminho_arquivo` é criada
+- **THEN** o Data URI da foto atual é mantido e nenhuma linha de `caminho_arquivo` é criada
 
 #### Scenario: Substituição da foto
 - **WHEN** o `ADMIN_SADI` envia uma nova foto válida e salva
-- **THEN** o objeto passa a exibir a nova foto e a mídia fica ligada ao novo caminho
-- **AND** `historico_alteracao` registra `caminho_arquivo` com o caminho anterior e o novo
+- **THEN** a mídia passa a conter o novo Data URI
+- **AND** `historico_alteracao` registra `caminho_arquivo` com o valor anterior e o novo
 
 ### Requirement: Situação preservada e histórico imutável (RN09, RN11, RN16)
 

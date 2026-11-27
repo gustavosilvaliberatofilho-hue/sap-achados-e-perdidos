@@ -1,5 +1,7 @@
 import pytest
+from PIL import Image
 
+from src.infrastructure.armazenamento import converter_para_data_uri
 from src.infrastructure.models import Local, Midia, Objeto, Perfil, Usuario
 
 
@@ -66,7 +68,7 @@ def objeto_devolucao(db, usuario_comunidade, local_biblioteca):
     Midia.objects.create(
         objeto=objeto,
         tipo_midia="FOTO",
-        caminho_arquivo="/media/garrafa.jpg",
+        caminho_arquivo=converter_para_data_uri(Image.new("RGB", (12, 12), "green")),
         data_envio="2026-10-05T00:00:00Z",
     )
     return objeto

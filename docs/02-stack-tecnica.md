@@ -25,7 +25,9 @@ src/
 - As regras ficam separadas das telas e do banco.
 - As regras de negócio devem citar a RN correspondente.
 - Os nomes do domínio ficam em português; nomes técnicos ficam em inglês.
-- As fotos ficam na pasta `media/`, fora do banco; o banco guarda só o caminho.
+- As fotos são convertidas para JPEG e gravadas em `midia.caminho_arquivo` como
+  Data URI `data:image/jpeg;base64,...`, sem depender de arquivos locais em
+  `media/` (importante em produção no Render, com `DEBUG=False`).
 
 ## Cuidados importantes
 

@@ -1,3 +1,13 @@
+from PIL import Image
+
+from src.infrastructure.armazenamento import converter_para_data_uri
+
+
+def foto_data_uri(cor="green"):
+    # RN04 - os objetos de teste usam a mesma foto embutida do cadastro
+    return converter_para_data_uri(Image.new("RGB", (12, 12), cor))
+
+
 def ir_para_inicio(context):
     # RN03, RN05 - navegação normal pelos botões/links das telas
     if context.page.url.rstrip("/") == f"{context.base_url}/inicio":

@@ -69,3 +69,11 @@ The system SHALL exibir as informações do objeto necessárias para identifica�
 #### Scenario: ADMIN_SADI abre detalhe de item RETIRADO (R03, R07, R10)
 - **WHEN** um servidor do SADI autenticado abre os detalhes do item "Carregador USB-C"
 - **THEN** ele vê o rótulo "Nome do Objeto" com a descrição curta, o rótulo "Descrição" com as observações detalhadas, o local encontrado, a data, a foto e a situação atual
+
+### Requirement: Exibição da foto embutida (F02, RN08, RN19)
+O sistema SHALL exibir a foto no detalhe e nas telas restritas diretamente a partir do valor de `midia.caminho_arquivo`, aceitando Data URI sem solicitar arquivo ao servidor e sem depender da rota de `media/`.
+
+#### Scenario: Visualizar detalhes do objeto com foto
+- **WHEN** uma pessoa autenticada abre o detalhe de um item disponível
+- **THEN** a foto aparece a partir do Data URI gravado na mídia
+- **AND** a tela não depende de arquivo local em `media/`

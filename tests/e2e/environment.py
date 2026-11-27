@@ -55,9 +55,6 @@ def after_scenario(context, scenario):
         context.page.close()
     if hasattr(context, "diretorio_fotos"):
         shutil.rmtree(context.diretorio_fotos, ignore_errors=True)
-    if hasattr(context, "arquivos_media"):
-        for arquivo in context.arquivos_media:
-            arquivo.unlink(missing_ok=True)
 
 
 def after_all(context):

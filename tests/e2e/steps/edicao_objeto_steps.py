@@ -1,11 +1,10 @@
 from datetime import datetime
-from pathlib import Path
 
 from behave import given, then, when
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from src.infrastructure.armazenamento import PREFIXO_DATA_URI
 from src.infrastructure.models import HistoricoAlteracao, Midia, Objeto
 
 from registrar_objeto_steps import criar_foto
@@ -243,8 +242,7 @@ def step_foto_substituida(context, descricao):
     objeto = Objeto.objects.get(descricao=descricao)
     caminho = _foto_atual(objeto)
     assert caminho != context.caminho_anterior
-    assert caminho.startswith("/media/objetos/")
-    assert (Path(settings.MEDIA_ROOT) / caminho.removeprefix("/media/")).is_file()
+    assert caminho.startswith(PREFIXO_DATA_URI)
     assert context.page.locator(f'img[src="{caminho}"]').count() >= 1
 
 

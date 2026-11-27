@@ -1,15 +1,13 @@
 from pathlib import Path
 from tempfile import mkdtemp
-from uuid import uuid4
 
 from behave import then, when
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from PIL import Image
 
 from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto, Perfil
 
-from auxiliares import abrir_pendentes, abrir_registro_objeto
+from auxiliares import abrir_pendentes, abrir_registro_objeto, foto_data_uri
 
 Usuario = get_user_model()
 
@@ -21,17 +19,6 @@ def criar_foto(context, nome):
     caminho = Path(context.diretorio_fotos) / nome
     Image.new("RGB", (12, 12), "blue").save(caminho, format="JPEG")
     return caminho
-
-
-def criar_foto_no_media(context, nome):
-    diretorio = Path(settings.MEDIA_ROOT) / "objetos"
-    diretorio.mkdir(parents=True, exist_ok=True)
-    arquivo = diretorio / f"{uuid4().hex}-{nome}"
-    Image.new("RGB", (12, 12), "green").save(arquivo, format="JPEG")
-    if not hasattr(context, "arquivos_media"):
-        context.arquivos_media = []
-    context.arquivos_media.append(arquivo)
-    return f"/media/objetos/{arquivo.name}"
 
 
 def converter_data(data):
@@ -182,7 +169,7 @@ def criar_registro_pendente(context):
     Midia.objects.create(
         objeto=context.objeto_pendente,
         tipo_midia="FOTO",
-        caminho_arquivo=criar_foto_no_media(context, "pendente.jpg"),
+        caminho_arquivo=foto_data_uri(),
         data_envio="2026-10-08T00:00:00Z",
     )
 

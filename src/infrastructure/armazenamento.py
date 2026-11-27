@@ -1,10 +1,20 @@
-from pathlib import Path
-from uuid import uuid4
+import base64
+from io import BytesIO
 
-from django.conf import settings
 from PIL import Image, UnidentifiedImageError
 
 from src.domain.registro_objeto import FotoInvalida
+
+
+TIPO_MIME_FOTO = "image/jpeg"
+PREFIXO_DATA_URI = f"data:{TIPO_MIME_FOTO};base64,"
+
+
+def converter_para_data_uri(imagem: Image.Image) -> str:
+    # RN04 - ver docs/01-escopo-e-regras.md
+    dados = BytesIO()
+    imagem.convert("RGB").save(dados, format="JPEG", quality=85)
+    return PREFIXO_DATA_URI + base64.b64encode(dados.getvalue()).decode("ascii")
 
 
 def salvar_foto(arquivo) -> str:
@@ -14,11 +24,6 @@ def salvar_foto(arquivo) -> str:
             imagem.verify()
         arquivo.seek(0)
         with Image.open(arquivo) as imagem:
-            imagem = imagem.convert("RGB")
-            diretorio = Path(settings.MEDIA_ROOT) / "objetos"
-            diretorio.mkdir(parents=True, exist_ok=True)
-            nome_arquivo = f"{uuid4().hex}.jpg"
-            imagem.save(diretorio / nome_arquivo, format="JPEG", quality=85)
+            return converter_para_data_uri(imagem)
     except (UnidentifiedImageError, OSError, ValueError) as erro:
         raise FotoInvalida() from erro
-    return f"{settings.MEDIA_URL.rstrip('/')}/objetos/{nome_arquivo}"

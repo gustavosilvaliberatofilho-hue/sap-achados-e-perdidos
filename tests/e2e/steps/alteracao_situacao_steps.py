@@ -20,6 +20,7 @@ from auxiliares import (
     abrir_detalhe_pela_lista,
     abrir_detalhe_pendente,
     abrir_pendentes,
+    foto_data_uri,
 )
 
 
@@ -139,7 +140,7 @@ def step_objeto_com_situacao(context, situacao):
     Midia.objects.create(
         objeto=objeto,
         tipo_midia="FOTO",
-        caminho_arquivo=f"/media/{objeto.id_objeto}.jpg",
+        caminho_arquivo=foto_data_uri(),
         data_envio="2026-10-08T00:00:00Z",
     )
     context.objeto_da_situacao = objeto

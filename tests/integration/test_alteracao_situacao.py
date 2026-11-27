@@ -5,9 +5,11 @@ from django.contrib.messages import get_messages
 from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from src.application import consulta_itens as servico_consulta
-from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto
+from src.infrastructure.armazenamento import PREFIXO_DATA_URI, converter_para_data_uri
+from src.infrastructure.models import HistoricoAlteracao, Local, Midia, Objeto, Usuario
 
 DATA_FIXA = datetime(2026, 11, 23, 12, 0, tzinfo=datetime_timezone.utc)
 
@@ -46,7 +48,7 @@ def objetos_status(db, usuario_comunidade, usuario_admin, local_status):
         Midia.objects.create(
             objeto=objeto,
             tipo_midia="FOTO",
-            caminho_arquivo="/media/status.jpg",
+            caminho_arquivo=converter_para_data_uri(Image.new("RGB", (12, 12), "green")),
             data_envio="2026-10-07T00:00:00Z",
         )
         objetos[descricao] = objeto
@@ -342,3 +344,94 @@ def test_seed_mantem_itens_solicitados_e_historico_sem_duplicar():
         assert (timezone.now() - data).days == dias
 
     assert Objeto.objects.filter(status_atual="PENDENTE_CONFIRMACAO").count() == 3
+
+
+@pytest.mark.django_db
+def test_seed_usa_fotos_em_data_uri_e_registra_troca_da_foto_antiga():
+    # RN04, RN16, RN19 - fotos do seed não dependem de arquivo local
+    call_command("seed", verbosity=0)
+    objeto = Objeto.objects.get(descricao="Garrafa térmica azul")
+    midia = Midia.objects.get(objeto=objeto, tipo_midia="FOTO")
+    assert midia.caminho_arquivo.startswith(PREFIXO_DATA_URI)
+    assert all(
+        foto.caminho_arquivo.startswith(PREFIXO_DATA_URI)
+        for foto in Midia.objects.filter(tipo_midia="FOTO")
+    )
+
+    caminho_antigo = "/media/garrafa.jpg"
+    Midia.objects.filter(pk=midia.pk).update(caminho_arquivo=caminho_antigo)
+    quantidade_antes = HistoricoAlteracao.objects.filter(
+        objeto=objeto, campo_alterado="caminho_arquivo"
+    ).count()
+
+    call_command("seed", verbosity=0)
+
+    midia.refresh_from_db()
+    assert midia.caminho_arquivo.startswith(PREFIXO_DATA_URI)
+    registro = HistoricoAlteracao.objects.get(
+        objeto=objeto, campo_alterado="caminho_arquivo", valor_anterior=caminho_antigo
+    )
+    assert registro.valor_novo == midia.caminho_arquivo
+    assert registro.usuario.perfil.nome == "ADMIN_SADI"
+    assert datetime.fromisoformat(registro.data_hora)
+
+    call_command("seed", verbosity=0)
+    assert (
+        HistoricoAlteracao.objects.filter(objeto=objeto, campo_alterado="caminho_arquivo").count()
+        == quantidade_antes + 1
+    )
+
+
+@pytest.mark.django_db
+def test_seed_usa_senhas_hasheadas_e_perfis_validos():
+    # RN01, RN02 - exemplos seguros hasheados e perfis ativos conforme as regras
+    call_command("seed", verbosity=0)
+
+    comunidade = Usuario.objects.get(matricula="2025101001")
+    admin = Usuario.objects.get(matricula="1987654")
+
+    assert comunidade.check_password("Senha@123")
+    assert admin.check_password("Senha@123")
+    assert comunidade.password != "Senha@123"
+    assert admin.password != "Senha@123"
+    assert comunidade.perfil.nome == "COMUNIDADE"
+    assert admin.perfil.nome == "ADMIN_SADI"
+    assert comunidade.ativo and admin.ativo
+
+
+@pytest.mark.django_db
+def test_seed_aceita_credenciais_por_variaveis_de_ambiente_sem_rehash(monkeypatch):
+    # RN01 - variáveis de ambiente substituem os exemplos sem rehash a cada execução
+    monkeypatch.setenv("SEED_SENHA_COMUNIDADE", "SenhaConfigurada@456")
+    monkeypatch.setenv("SEED_SENHA_ADMIN_SADI", "SenhaAdmin@789")
+
+    call_command("seed", verbosity=0)
+    comunidade = Usuario.objects.get(matricula="2025101001")
+    admin = Usuario.objects.get(matricula="1987654")
+    assert comunidade.check_password("SenhaConfigurada@456")
+    assert admin.check_password("SenhaAdmin@789")
+
+    hash_comunidade = comunidade.password
+    hash_admin = admin.password
+    call_command("seed", verbosity=0)
+
+    comunidade.refresh_from_db()
+    admin.refresh_from_db()
+    assert comunidade.password == hash_comunidade
+    assert admin.password == hash_admin
+
+
+@pytest.mark.django_db
+def test_seed_nao_sobrescreve_senha_existente_sem_configuracao(monkeypatch):
+    # RN01, RN17 - uma senha definida fora do seed não volta ao exemplo seguro
+    monkeypatch.delenv("SEED_SENHA_ADMIN_SADI", raising=False)
+    monkeypatch.delenv("SEED_SENHA_ADM", raising=False)
+    call_command("seed", verbosity=0)
+
+    admin = Usuario.objects.get(matricula="1987654")
+    admin.set_password("SenhaOperador@321")
+    admin.save()
+    call_command("seed", verbosity=0)
+
+    admin.refresh_from_db()
+    assert admin.check_password("SenhaOperador@321")
