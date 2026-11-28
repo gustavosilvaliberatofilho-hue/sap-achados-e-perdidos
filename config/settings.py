@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key-sap-f01")
@@ -53,12 +55,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+def _configurar_banco():
+    banco = dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
+    if not banco["ENGINE"].endswith("sqlite3") and banco.get("HOST") not in (
+        "",
+        "localhost",
+        "127.0.0.1",
+        "::1",
+    ):
+        banco.setdefault("OPTIONS", {}).setdefault("sslmode", "require")
+    return banco
+
+
+DATABASES = {"default": _configurar_banco()}
 
 AUTH_PASSWORD_VALIDATORS = []
 
