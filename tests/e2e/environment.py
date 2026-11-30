@@ -36,13 +36,13 @@ def _preparar_banco():
         "src.infrastructure.migrations.0006_gatilhos_imutabilidade_historico"
     )
     with connection.cursor() as cursor:
-        gatilhos.remover_gatilhos(cursor)
+        gatilhos.remover_gatilhos(cursor, connection.vendor)
     try:
         call_command("flush", verbosity=0, interactive=False)
         call_command("migrate", verbosity=0, run_syncdb=True)
     finally:
         with connection.cursor() as cursor:
-            gatilhos.criar_gatilhos(cursor)
+            gatilhos.criar_gatilhos(cursor, connection.vendor)
 
 
 def before_scenario(context, scenario):

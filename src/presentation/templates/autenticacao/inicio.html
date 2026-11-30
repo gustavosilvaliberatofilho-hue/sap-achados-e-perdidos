@@ -1,24 +1,55 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Início · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4">Início</h1>
-    <p>Você entrou no sistema.</p>
-    <p>Perfil: <strong id="perfil-usuario">{{ perfil }}</strong></p>
-    <div class="mb-3" id="botoes-inicio">
-      <a href="{% url 'consulta_itens' %}" class="btn btn-primary">Consultar itens</a>
-      <a href="{% url 'registrar_objeto' %}" class="btn btn-primary" role="button">Registrar objeto</a>
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Início</nav>
+      <h1 class="sap-h1">Bem-vindo(a), {{ request.user.nome|default:request.user.matricula }}</h1>
+      <p class="sap-sub">Escolha o que deseja fazer:</p>
+    </div>
+    <p class="sap-perfil-atual">Perfil: <strong id="perfil-usuario">{{ perfil }}</strong></p>
+  </div>
+
+  <section class="sap-card" aria-labelledby="acoes-inicio">
+    <h2 class="sap-h2" id="acoes-inicio">Acesso rápido</h2>
+    <div id="botoes-inicio" class="sap-shortcuts">
+      <a href="{% url 'consulta_itens' %}" class="sap-shortcut sap-shortcut--azul" aria-label="Consultar itens">
+        <span class="sap-shortcut__icon sap-shortcut--azul" aria-hidden="true">
+          <svg><use href="#i-lupa" /></svg>
+        </span>
+        <span class="sap-shortcut__titulo" data-subtitle="veja os objetos registrados">Consultar itens</span>
+      </a>
+
+      <a href="{% url 'registrar_objeto' %}" role="button" class="sap-shortcut sap-shortcut--mais" aria-label="Registrar objeto">
+        <span class="sap-shortcut__icon" aria-hidden="true">
+          <svg><use href="#i-mais" /></svg>
+        </span>
+        <span class="sap-shortcut__titulo" data-subtitle="informe um achado recente">Registrar objeto</span>
+      </a>
+
       {% if perfil == "ADMIN_SADI" %}
-        <a href="{% url 'registros_pendentes' %}" class="btn btn-outline-primary" role="button" id="botao-registros-pendentes">Registros pendentes</a>
-        <a href="{% url 'consulta_historico_geral' %}" class="btn btn-outline-primary" role="button" id="botao-consultar-historico">Consultar histórico</a>
+        <a href="{% url 'registros_pendentes' %}" role="button" class="sap-shortcut sap-shortcut--mais" aria-label="Registros pendentes" id="botao-registros-pendentes">
+          <span class="sap-shortcut__icon" aria-hidden="true">
+            <svg><use href="#i-relatorio" /></svg>
+          </span>
+          <span class="sap-shortcut__titulo" data-subtitle="confirme novos registros">Registros pendentes</span>
+        </a>
+        <a href="{% url 'consulta_historico_geral' %}" role="button" class="sap-shortcut sap-shortcut--azul" aria-label="Consultar histórico" id="botao-consultar-historico">
+          <span class="sap-shortcut__icon" aria-hidden="true">
+            <svg><use href="#i-relatorio" /></svg>
+          </span>
+          <span class="sap-shortcut__titulo" data-subtitle="acompanhe todas as movimentações">Consultar histórico</span>
+        </a>
       {% endif %}
     </div>
-    <form method="post" action="{% url 'sair' %}">
-      {% csrf_token %}
-      <div class="form-acoes">
-        <button type="submit" class="btn btn-outline-secondary">Sair</button>
-      </div>
-    </form>
-  </div>
-</div>
+  </section>
+
+  <form method="post" action="{% url 'sair' %}" class="sap-actions sap-sair">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-secondary sap-btn sap-btn--sec">
+      <svg aria-hidden="true"><use href="#i-logout" /></svg>
+      Sair
+    </button>
+  </form>
 {% endblock %}

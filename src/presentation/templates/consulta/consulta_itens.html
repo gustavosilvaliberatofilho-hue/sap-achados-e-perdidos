@@ -1,49 +1,105 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Consultar itens · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="cabecalho-pagina d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h4 mb-0">Consulta de achados e perdidos</h1>
-  <a href="{% url 'inicio' %}" class="btn btn-outline-secondary btn-sm">Início</a>
-</div>
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Início / Consulta</nav>
+      <h1 class="sap-h1">Consultar achados e perdidos</h1>
+      <p class="sap-sub">Veja os objetos registrados e encontre o que procura.</p>
+    </div>
+  </div>
 
-<form method="get" class="card card-body cartao-filtro mb-3">
-  <div class="row g-2">
-    <div class="col-md-6">
-      <label for="q" class="form-label">{% if mostrar_busca_por_local %}Busca por descrição ou local{% else %}Busca por descrição{% endif %}</label>
-      <input id="q" name="q" class="form-control" value="{{ termo }}">
+  <form method="get" class="card sap-card sap-search {% if mostrar_busca_por_local %}sap-search--com-filtros{% else %}sap-search--simples{% endif %}" role="search">
+    <div class="sap-field">
+      {% if mostrar_busca_por_local %}
+        <label class="form-label" for="q">Busca por descrição ou local</label>
+      {% else %}
+        <label class="form-label" for="q">Busca por descrição</label>
+      {% endif %}
+      <input type="search" id="q" name="q" class="form-control sap-input" value="{{ termo }}" placeholder="Ex.: garrafa térmica azul" />
     </div>
-    {% if mostrar_filtro_situacao %}
-    <div class="col-md-4">
-      <label for="situacao" class="form-label">Situação</label>
-      <select id="situacao" name="situacao" class="form-select">
-        <option value="">Todas</option>
-        <option value="DISPONIVEL" {% if situacao == "DISPONIVEL" %}selected{% endif %}>DISPONIVEL</option>
-        <option value="SOLICITADO" {% if situacao == "SOLICITADO" %}selected{% endif %}>SOLICITADO</option>
-        <option value="RETIRADO" {% if situacao == "RETIRADO" %}selected{% endif %}>RETIRADO</option>
-      </select>
-    </div>
+
+    {% if mostrar_busca_por_local %}
+      <div class="sap-field">
+        <label class="form-label" for="local">Local</label>
+        <select id="local" name="local" class="form-select sap-select">
+          <option value="">Todos os locais</option>
+          {% for opcao_local in locais %}
+            <option value="{{ opcao_local.id_local }}" {% if local == opcao_local.id_local|stringformat:"s" %}selected{% endif %}>{{ opcao_local.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="sap-field">
+        <label class="form-label" for="situacao">Situação</label>
+        <select id="situacao" name="situacao" class="form-select sap-select">
+          <option value="">Todas as situações</option>
+          <option value="DISPONIVEL" {% if situacao == "DISPONIVEL" %}selected{% endif %}>Disponível</option>
+          <option value="SOLICITADO" {% if situacao == "SOLICITADO" %}selected{% endif %}>Solicitado</option>
+          <option value="RETIRADO" {% if situacao == "RETIRADO" %}selected{% endif %}>Retirado</option>
+        </select>
+      </div>
     {% endif %}
-    <div class="col-md-2 d-flex align-items-end">
-      <button type="submit" class="btn btn-primary w-100">Buscar</button>
-    </div>
-  </div>
-</form>
 
-{% if itens %}
-  <div class="list-group lista-itens">
-    {% for item in itens %}
-      <a href="{% url 'detalhe_item' item.id_objeto %}" class="list-group-item list-group-item-action">
-        <div class="d-flex w-100 justify-content-between">
-          <h2 class="h6 mb-1">{{ item.descricao }}</h2>
-          <small class="status-item">{{ item.status_atual }}</small>
+    <button type="submit" class="btn btn-outline-secondary sap-btn sap-btn--sec">
+      <svg aria-hidden="true"><use href="#i-buscar" /></svg>
+      Buscar
+    </button>
+  </form>
+
+  {% if mostrar_filtro_situacao %}
+    <ul class="sap-chips" aria-label="Filtros rápidos de situação">
+      <li><a class="sap-chip" href="{% url 'consulta_itens' %}" {% if not situacao %}aria-current="true"{% endif %}>Todos</a></li>
+      <li><a class="sap-chip sap-chip--disp" href="{% url 'consulta_itens' %}?situacao=DISPONIVEL" {% if situacao == "DISPONIVEL" %}aria-current="true"{% endif %}>Disponíveis</a></li>
+      <li><a class="sap-chip sap-chip--sol" href="{% url 'consulta_itens' %}?situacao=SOLICITADO" {% if situacao == "SOLICITADO" %}aria-current="true"{% endif %}>Solicitados</a></li>
+      <li><a class="sap-chip sap-chip--ret" href="{% url 'consulta_itens' %}?situacao=RETIRADO" {% if situacao == "RETIRADO" %}aria-current="true"{% endif %}>Retirados</a></li>
+    </ul>
+  {% endif %}
+
+  <section aria-labelledby="resultados-titulo">
+    <h2 class="sap-h2" id="resultados-titulo">Resultados</h2>
+
+    {% if mostrar_filtro_situacao %}
+      <div class="sap-tabela-cabecalho" aria-hidden="true">
+        <span>Objeto</span>
+        {% if mostrar_local %}<span>Local</span>{% endif %}
+        <span>Situação</span>
+        <span>Data</span>
+      </div>
+    {% endif %}
+
+    <div class="list-group lista-itens {% if mostrar_filtro_situacao %}lista-itens--tabela{% endif %}">
+      {% for item in itens %}
+        <a href="{% url 'detalhe_item' item.id_objeto %}" class="list-group-item list-group-item-action sap-item">
+          <div class="sap-item__body">
+            <div class="sap-item__cabecalho">
+              <h2 class="h6">{{ item.descricao }}</h2>
+              <span
+                class="sap-pill
+                  {% if item.status_atual == 'SOLICITADO' %}sap-pill--solicitado
+                  {% elif item.status_atual == 'RETIRADO' %}sap-pill--retirado
+                  {% elif item.status_atual == 'PENDENTE_CONFIRMACAO' %}sap-pill--pendente
+                  {% endif %}"
+              >{{ item.status_atual }}</span>
+            </div>
+            {% if mostrar_local %}
+              <p class="sap-item__local">Local: {{ item.local_nome }}</p>
+            {% endif %}
+            <p>Data: {{ item.data_encontrado }}</p>
+            {% if item.alerta_solicitado.mostrar %}
+              <p class="mb-1 alerta-solicitado sap-prazo" id="alerta-solicitado-{{ item.id_objeto }}">{{ item.alerta_solicitado.texto }}</p>
+            {% endif %}
+          </div>
+          <span class="sap-item__rodape">
+            <span aria-hidden="true">Ver detalhe</span>
+            <svg aria-hidden="true"><use href="#i-seta" /></svg>
+          </span>
+        </a>
+      {% empty %}
+        <div class="card sap-card">
+          <p class="sap-sub">Nenhum item encontrado.</p>
         </div>
-        <p class="mb-1">{% if mostrar_local %}Local: {{ item.local_nome }} | {% endif %}Data: <span class="texto-data">{{ item.data_encontrado }}</span></p>
-        {% if item.alerta_solicitado.mostrar %}
-          <p class="mb-1 alerta-solicitado" id="alerta-solicitado-{{ item.id_objeto }}">{{ item.alerta_solicitado.texto }}</p>
-        {% endif %}
-      </a>
-    {% endfor %}
-  </div>
-{% else %}
-  <p>Nenhum item encontrado.</p>
-{% endif %}
+      {% endfor %}
+    </div>
+  </section>
 {% endblock %}

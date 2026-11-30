@@ -1,20 +1,26 @@
 {% extends "autenticacao/base.html" %}
-{% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4">Histórico do item</h1>
-    <p>Item: <strong>{{ item.descricao }}</strong></p>
-    {% if item.observacoes %}
-      <p>Descrição: <strong>{{ item.observacoes }}</strong></p>
-    {% endif %}
-    <p>Somente leitura. Este histórico não pode ser alterado nem apagado.</p>
+{% block title %}Histórico do item · Achados e Perdidos{% endblock %}
 
-    <div class="historico-layout">
-      <section id="bloco-retiradas" class="mb-4">
-        <h2 class="h5">Retiradas</h2>
+{% block content %}
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Consulta / Detalhe / Histórico</nav>
+      <h1 class="sap-h1">Histórico do item</h1>
+      <p class="sap-sub">Item: <strong>{{ item.descricao }}</strong></p>
+      {% if item.observacoes %}
+        <p>Descrição: <strong>{{ item.observacoes }}</strong></p>
+      {% endif %}
+      <p class="sap-alert sap-alert--info">Somente leitura. Este histórico não pode ser alterado nem apagado.</p>
+    </div>
+  </div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body historico-layout">
+      <section id="bloco-retiradas" class="mb-4" aria-labelledby="retiradas-titulo">
+        <h2 class="h5" id="retiradas-titulo">Retiradas</h2>
         {% if retiradas %}
-          <div class="table-responsive">
-            <table class="table table-sm">
+          <div class="table-responsive sap-tablewrap">
+            <table class="table table-sm sap-table">
               <thead>
                 <tr>
                   <th>matricula_retirante</th>
@@ -40,11 +46,11 @@
         {% endif %}
       </section>
 
-      <section id="bloco-alteracoes">
-        <h2 class="h5">Alterações</h2>
+      <section id="bloco-alteracoes" aria-labelledby="alteracoes-titulo">
+        <h2 class="h5" id="alteracoes-titulo">Alterações</h2>
         {% if alteracoes %}
-          <div class="table-responsive">
-            <table class="table table-sm">
+          <div class="table-responsive sap-tablewrap">
+            <table class="table table-sm sap-table">
               <thead>
                 <tr>
                   <th>campo_alterado</th>
@@ -72,8 +78,10 @@
         {% endif %}
       </section>
     </div>
-
-    <a href="{{ voltar_url }}" class="btn btn-outline-secondary" id="botao-voltar-historico">Voltar</a>
   </div>
-</div>
+
+  <div class="sap-actions">
+    <a href="{{ voltar_url }}" class="btn btn-outline-secondary sap-btn sap-btn--sec sap-voltar" id="botao-voltar-historico"><svg aria-hidden="true"><use href="#i-voltar" /></svg>
+      Voltar</a>
+  </div>
 {% endblock %}

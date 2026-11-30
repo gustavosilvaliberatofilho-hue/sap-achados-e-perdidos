@@ -274,3 +274,56 @@ def test_inicio_tem_botao_consultar_itens_para_ambos_perfis(client, dados_consul
     url_consulta = reverse("consulta_itens")
     assert "Consultar itens" in conteudo
     assert f'href="{url_consulta}"' in conteudo
+
+
+@pytest.mark.django_db
+def test_admin_ve_todas_as_opcoes_de_local_na_consulta(client, dados_consulta_perfis):
+    client.force_login(dados_consulta_perfis["admin"])
+    conteudo = client.get(reverse("consulta_itens")).content.decode()
+    assert '<select id="local" name="local" class="form-select sap-select">' in conteudo
+    assert '<option value="">Todos os locais</option>' in conteudo
+    for local in Local.objects.all():
+        assert f'<option value="{local.id_local}"' in conteudo
+        assert f'>{local.nome}</option>' in conteudo
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "dados, cabecalhos",
+    [
+        ({"origem": "pendentes"}, {}),
+        ({"next": "/registros-pendentes/"}, {}),
+        ({}, {"HTTP_REFERER": "http://testserver/registros-pendentes/"}),
+    ],
+)
+def test_detalhe_volta_para_pendentes_quando_vem_da_lista(
+    client, dados_consulta_perfis, dados, cabecalhos
+):
+    client.force_login(dados_consulta_perfis["admin"])
+    obj = Objeto.objects.get(descricao="Garrafa térmica azul")
+    resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]), dados, **cabecalhos)
+    conteudo = resp.content.decode()
+    assert resp.context["voltar_url"] == reverse("registros_pendentes")
+    assert f'href="{reverse("registros_pendentes")}"' in conteudo
+    assert ">Registros pendentes</a> / Detalhe do objeto" in conteudo
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "dados, cabecalhos",
+    [
+        ({}, {}),
+        ({"next": "https://example.com/registros-pendentes/"}, {}),
+        ({}, {"HTTP_REFERER": "https://example.com/registros-pendentes/"}),
+    ],
+)
+def test_detalhe_volta_para_consulta_fora_de_pendentes(
+    client, dados_consulta_perfis, dados, cabecalhos
+):
+    client.force_login(dados_consulta_perfis["admin"])
+    obj = Objeto.objects.get(descricao="Garrafa térmica azul")
+    resp = client.get(reverse("detalhe_item", args=[obj.id_objeto]), dados, **cabecalhos)
+    conteudo = resp.content.decode()
+    assert resp.context["voltar_url"] == reverse("consulta_itens")
+    assert f'href="{reverse("consulta_itens")}"' in conteudo
+    assert ">Consulta</a> / Detalhe do objeto" in conteudo

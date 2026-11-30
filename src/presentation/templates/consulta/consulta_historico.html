@@ -1,50 +1,62 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Consultar histórico · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4" id="titulo-consulta-historico">Consultar histórico</h1>
-    <p>Somente leitura. Escolha um item para abrir o histórico detalhado.</p>
-
-    <form method="get" class="mb-3" role="search">
-      <label for="campo-pesquisa-historico" class="form-label">Pesquisar pelo nome do objeto</label>
-      <div class="input-group">
-        <input type="search" id="campo-pesquisa-historico" name="q" value="{{ termo }}" class="form-control" placeholder="Nome do Objeto">
-        <button type="submit" class="btn btn-primary" id="botao-pesquisar-historico">Pesquisar</button>
-      </div>
-    </form>
-
-    <div id="lista-historico-geral">
-      {% if itens %}
-        <div class="table-responsive">
-          <table class="table table-sm">
-            <thead>
-              <tr>
-                <th>Objeto</th>
-                <th>Situação</th>
-                <th>Última alteração</th>
-                <th>Histórico</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in itens %}
-                <tr>
-                  <td>{{ item.descricao }}</td>
-                  <td>{{ item.situacao }}</td>
-                  <td class="texto-data">{{ item.data_hora_ultima_alteracao }}</td>
-                  <td>
-                    <a href="{% url 'historico_item' item.id_objeto %}?origem=historico" class="btn btn-outline-primary btn-sm" id="link-historico-{{ item.id_objeto }}">Ver histórico</a>
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <p id="sem-itens-historico">Nenhum item com histórico encontrado.</p>
-      {% endif %}
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Início / Consultar histórico</nav>
+      <h1 class="h4" id="titulo-consulta-historico">Consultar histórico</h1>
+      <p class="sap-sub">Somente leitura. Escolha um item para abrir o histórico detalhado.</p>
     </div>
-
-    <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Voltar</a>
   </div>
-</div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body">
+      <form method="get" class="mb-3 sap-search sap-search--simples" role="search">
+        <div class="sap-field">
+          <label for="campo-pesquisa-historico" class="form-label">Pesquisar pelo nome do objeto</label>
+          <input type="search" id="campo-pesquisa-historico" name="q" value="{{ termo }}" class="form-control sap-input" placeholder="Nome do Objeto" />
+        </div>
+        <button type="submit" class="btn btn-primary sap-btn" id="botao-pesquisar-historico">
+          <svg aria-hidden="true"><use href="#i-buscar" /></svg>
+          Pesquisar
+        </button>
+      </form>
+
+      <div id="lista-historico-geral">
+        {% if itens %}
+          <div class="table-responsive sap-tablewrap">
+            <table class="table table-sm sap-table">
+              <thead>
+                <tr>
+                  <th>Objeto</th>
+                  <th>Situação</th>
+                  <th>Última alteração</th>
+                  <th>Histórico</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in itens %}
+                  <tr>
+                    <td>{{ item.descricao }}</td>
+                    <td>{{ item.situacao }}</td>
+                    <td class="texto-data">{{ item.data_hora_ultima_alteracao }}</td>
+                    <td>
+                      <a href="{% url 'historico_item' item.id_objeto %}?origem=historico" class="btn btn-outline-primary btn-sm sap-btn sap-btn--azul sap-btn--sm" id="link-historico-{{ item.id_objeto }}">Ver histórico</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p id="sem-itens-historico">Nenhum item com histórico encontrado.</p>
+        {% endif %}
+      </div>
+
+      <div class="sap-actions">
+        <a href="{% url 'inicio' %}" class="btn btn-outline-secondary sap-btn sap-btn--sec sap-voltar"><svg aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</a>
+      </div>
+    </div>
+  </div>
 {% endblock %}

@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -91,6 +93,7 @@ def consulta_itens_view(request):
     termo = request.GET.get("q", "").strip()
     # RN03, RN06, RN07 - qualquer parâmetro "local" enviado pelo endereço é ignorado
     situacao = request.GET.get("situacao", "").strip().upper()
+    local = request.GET.get("local", "").strip() if permite_busca_por_local(perfil) else ""
     if not permite_filtro_situacao(perfil):
         # RN03, RN07 - a comunidade não filtra por situação, nem pela URL
         situacao = ""
@@ -108,8 +111,23 @@ def consulta_itens_view(request):
             "mostrar_filtro_situacao": permite_filtro_situacao(perfil),
             "mostrar_busca_por_local": permite_busca_por_local(perfil),
             "mostrar_local": pode_ver_local(perfil),
+            "local": local,
+            "locais": Local.objects.all(),
         },
     )
+
+
+def _veio_de_registros_pendentes(request):
+    if request.GET.get("origem") == "pendentes":
+        return True
+    if request.GET.get("next") == reverse("registros_pendentes"):
+        return True
+    referencia = urlparse(request.META.get("HTTP_REFERER", ""))
+    if not referencia.path:
+        return False
+    return (
+        not referencia.netloc or referencia.netloc == request.get_host()
+    ) and referencia.path == reverse("registros_pendentes")
 
 
 @login_obrigatorio
@@ -124,12 +142,17 @@ def detalhe_item_view(request, id_objeto):
         messages.error(request, erro.mensagem)
         return redirect("inicio")
     opcoes = opcoes_situacao(item["status_atual"]) if perfil == "ADMIN_SADI" else ()
+    voltar_pendentes = _veio_de_registros_pendentes(request)
     return render(
         request,
         "consulta/detalhe_item.html",
         {
             "item": item,
             "perfil": perfil,
+            "voltar_url": (
+                reverse("registros_pendentes") if voltar_pendentes else reverse("consulta_itens")
+            ),
+            "voltar_rotulo": "Registros pendentes" if voltar_pendentes else "Consulta",
             "mostrar_local": pode_ver_local(perfil),
             "mostrar_observacoes": pode_ver_observacoes(perfil),
             "mostrar_botao_devolucao": pode_registrar_devolucao(perfil, item["status_atual"]),

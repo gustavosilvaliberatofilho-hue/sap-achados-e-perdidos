@@ -1,42 +1,61 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Novo registro · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4 mb-3">Novo registro</h1>
-    <form method="post" enctype="multipart/form-data" novalidate class="formulario-registro">
-      {% csrf_token %}
-      <div class="mb-3 campo-texto">
-        <label for="descricao" class="form-label">Nome do Objeto</label>
-        <input id="descricao" name="descricao" class="form-control" maxlength="150" aria-describedby="descricao-ajuda" value="{{ descricao }}">
-        <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
-      </div>
-      <div class="mb-3 campo-texto">
-        <label for="observacoes" class="form-label">Descrição</label>
-        <textarea id="observacoes" name="observacoes" class="form-control" rows="3" aria-describedby="observacoes-ajuda">{{ observacoes }}</textarea>
-        <div id="observacoes-ajuda" class="form-text">Detalhes opcionais visíveis apenas para o SADI.</div>
-      </div>
-      <div class="mb-3 campo-texto">
-        <label for="id_local" class="form-label">Local</label>
-        <select id="id_local" name="id_local" class="form-select">
-          <option value="">Escolha o local</option>
-          {% for local in locais %}
-            <option value="{{ local.id_local }}" {% if id_local == local.id_local|stringformat:"s" %}selected{% endif %}>{{ local.nome }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="mb-3 campo-texto">
-        <label for="data_encontrado" class="form-label">Data</label>
-        <input id="data_encontrado" name="data_encontrado" type="date" class="form-control" value="{{ data_encontrado }}">
-      </div>
-      <div class="mb-3 campo-midia">
-        <label for="foto" class="form-label">Foto do objeto</label>
-        <input id="foto" name="foto" type="file" accept="image/*" class="form-control">
-      </div>
-      <div class="form-acoes mt-3">
-        <button type="submit" class="btn btn-primary">Registrar objeto</button>
-        <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Voltar</a>
-      </div>
-    </form>
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Início / Registrar objeto</nav>
+      <h1 class="sap-h1">Registrar objeto</h1>
+      <p class="sap-sub">Preencha os dados do objeto encontrado para enviá-lo ao SADI.</p>
+    </div>
   </div>
-</div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate class="formulario-registro sap-formgrid">
+        {% csrf_token %}
+
+        <div class="sap-upload-card">
+          <span class="sap-label" id="foto-titulo">Foto do objeto</span>
+          <label class="sap-upload" for="foto" aria-labelledby="foto-titulo">
+            <svg aria-hidden="true"><use href="#i-upload" /></svg>
+            <span>Clique para escolher a foto</span>
+            <input id="foto" name="foto" type="file" accept="image/*" class="form-control sap-input" />
+          </label>
+          <p class="form-text">Envie uma imagem nítida do objeto, se possível.</p>
+        </div>
+
+        <div class="sap-formgrid__campos">
+          <div class="mb-3 campo-texto sap-field">
+            <label for="descricao" class="form-label">Nome do Objeto</label>
+            <input id="descricao" name="descricao" class="form-control sap-input" maxlength="150" aria-describedby="descricao-ajuda" value="{{ descricao }}" />
+            <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
+          </div>
+          <div class="mb-3 campo-texto sap-field">
+            <label for="observacoes" class="form-label">Descrição</label>
+            <textarea id="observacoes" name="observacoes" class="form-control sap-textarea" rows="3" aria-describedby="observacoes-ajuda">{{ observacoes }}</textarea>
+            <div id="observacoes-ajuda" class="form-text">Detalhes opcionais visíveis apenas para o SADI.</div>
+          </div>
+          <div class="mb-3 campo-texto sap-field">
+            <label for="id_local" class="form-label">Local</label>
+            <select id="id_local" name="id_local" class="form-select sap-select">
+              <option value="">Escolha o local</option>
+              {% for local in locais %}
+                <option value="{{ local.id_local }}" {% if id_local == local.id_local|stringformat:"s" %}selected{% endif %}>{{ local.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3 campo-texto sap-field">
+            <label for="data_encontrado" class="form-label">Data</label>
+            <input id="data_encontrado" name="data_encontrado" type="date" class="form-control sap-input" value="{{ data_encontrado }}" />
+          </div>
+        </div>
+
+        <div class="form-acoes mt-3 sap-actions">
+          <button type="submit" class="btn btn-primary sap-btn">Registrar objeto</button>
+          <a href="{% url 'inicio' %}" class="btn btn-outline-secondary sap-btn sap-btn--sec sap-voltar">Voltar</a>
+        </div>
+      </form>
+    </div>
+  </div>
 {% endblock %}

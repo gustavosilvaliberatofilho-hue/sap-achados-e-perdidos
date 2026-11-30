@@ -1,34 +1,54 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Registrar devolução · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4">Registrar devolução</h1>
-    <div class="devolucao-layout">
-      <div class="devolucao-resumo">
-        {% if item.foto %}
-          <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3">
-        {% endif %}
-        <p><strong>Nome do Objeto:</strong> {{ item.descricao }}</p>
-        {% if item.observacoes %}
-          <p><strong>Descrição:</strong> {{ item.observacoes }}</p>
-        {% endif %}
-        <p><strong>Situação:</strong> {{ item.status_atual }}</p>
-        <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
-      </div>
-      <div class="devolucao-formulario">
-        <form method="post">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label for="matricula" class="form-label">Matrícula da pessoa responsável pela retirada</label>
-            <input type="text" class="form-control" id="matricula" name="matricula" value="{{ matricula }}">
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Consulta / Detalhe / Registrar devolução</nav>
+      <h1 class="sap-h1">Registrar devolução</h1>
+      <p class="sap-sub">Confira os dados do objeto antes de concluir a devolução.</p>
+    </div>
+  </div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body">
+      <div class="devolucao-layout">
+        <div class="devolucao-resumo">
+          <div class="sap-photo">
+            {% if item.foto %}
+              <img src="{{ item.foto }}" alt="Foto do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3" />
+            {% else %}
+              <svg aria-hidden="true"><use href="#i-foto" /></svg>
+            {% endif %}
           </div>
-          <div class="form-acoes mt-3">
-            <button type="submit" class="btn btn-primary">Registrar devolução</button>
-            <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
-          </div>
-        </form>
+          <dl class="sap-dl">
+            <dt>Nome do Objeto:</dt>
+            <dd>{{ item.descricao }}</dd>
+            {% if item.observacoes %}
+              <dt>Descrição:</dt>
+              <dd>{{ item.observacoes }}</dd>
+            {% endif %}
+            <dt>Situação:</dt>
+            <dd>{{ item.status_atual }}</dd>
+          </dl>
+          <div class="alert alert-warning sap-alert sap-alert--aviso" role="alert" id="aviso-conferencia">{{ aviso }}</div>
+        </div>
+
+        <div class="devolucao-formulario sap-card">
+          <h2 class="sap-h2">Dados da retirada</h2>
+          <form method="post" class="sap-form">
+            {% csrf_token %}
+            <div class="mb-3 sap-field">
+              <label for="matricula" class="form-label">Matrícula da pessoa responsável pela retirada</label>
+              <input type="text" class="form-control sap-input" id="matricula" name="matricula" value="{{ matricula }}" inputmode="numeric" />
+            </div>
+            <div class="form-acoes mt-3 sap-actions">
+              <button type="submit" class="btn btn-primary sap-btn">Registrar devolução</button>
+              <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary sap-btn sap-btn--sec sap-voltar">Voltar</a>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
-</div>
 {% endblock %}

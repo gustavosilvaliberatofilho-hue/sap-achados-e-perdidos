@@ -1,10 +1,21 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Devolução registrada · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4">Devolução registrada</h1>
-    <div class="alert alert-warning" role="alert" id="aviso-conferencia">{{ aviso }}</div>
-    <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-primary">Ver item</a>
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Registrar devolução / Concluído</nav>
+      <h1 class="sap-h1">Devolução registrada</h1>
+      <p class="sap-sub">A baixa foi registrada no histórico do objeto.</p>
+    </div>
   </div>
-</div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body">
+      <div class="alert alert-warning sap-alert sap-alert--aviso" role="alert" id="aviso-conferencia">{{ aviso }}</div>
+      <div class="sap-actions">
+        <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-primary sap-btn">Ver item</a>
+      </div>
+    </div>
+  </div>
 {% endblock %}

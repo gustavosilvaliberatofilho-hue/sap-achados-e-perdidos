@@ -24,8 +24,11 @@ def abrir_consulta(context):
     if context.page.url.rstrip("/").startswith(f"{context.base_url}/consulta"):
         return
     if context.page.url.rstrip("/").startswith(f"{context.base_url}/itens/"):
-        context.page.get_by_role("link", name="Voltar").click()
-        return
+        if context.page.locator(".sap-crumbs", has_text="Registros pendentes").count():
+            ir_para_inicio(context)
+        else:
+            context.page.get_by_role("link", name="Voltar").click()
+            return
     ir_para_inicio(context)
     context.page.get_by_role("link", name="Consultar itens").click()
 

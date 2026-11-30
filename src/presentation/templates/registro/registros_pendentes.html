@@ -1,42 +1,54 @@
 {% extends "autenticacao/base.html" %}
-{% block content %}
-<div class="cabecalho-pagina d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h4 mb-0">Registros pendentes</h1>
-  <a href="{% url 'inicio' %}" class="btn btn-outline-secondary btn-sm">Início</a>
-</div>
+{% block title %}Registros pendentes · Achados e Perdidos{% endblock %}
 
-{% for registro in registros %}
-  <article class="card mb-3 cartao-pendente">
-    <div class="card-body row g-3 align-items-center">
-      <div class="col-md-3">
-        {% if registro.foto %}
-          <img src="{{ registro.foto }}" alt="Foto do objeto {{ registro.descricao }}" class="img-fluid foto-pendente">
-        {% endif %}
-      </div>
-      <div class="col-md-4">
-        <h2 class="h6">{{ registro.descricao }}</h2>
-        {% if registro.observacoes %}
-          <p class="mb-1">Descrição: {{ registro.observacoes }}</p>
-        {% endif %}
-        <p class="mb-1">Local: {{ registro.local_nome }}</p>
-        <p class="mb-1">Data: <span class="texto-data">{{ registro.data_encontrado }}</span></p>
-        <a href="{% url 'detalhe_item' registro.id_objeto %}" class="btn btn-link btn-sm p-0">Ver detalhe</a>
-      </div>
-      <div class="col-md-5 text-md-end">
-        <div class="d-flex gap-2 justify-content-md-end acoes-pendente">
-          <form method="post" action="{% url 'confirmar_registro' registro.id_objeto %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary" id="botao-confirmar-registro">Confirmar registro</button>
-          </form>
-          <form method="post" action="{% url 'recusar_registro' registro.id_objeto %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-outline-danger" id="botao-recusar-registro">Recusar registro</button>
-          </form>
-        </div>
-      </div>
+{% block content %}
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Início / Registros pendentes</nav>
+      <h1 class="sap-h1">Registros pendentes</h1>
+      <p class="sap-sub">Confirme ou recuse os objetos enviados pela comunidade acadêmica.</p>
     </div>
-  </article>
-{% empty %}
-  <p>Nenhum registro pendente.</p>
-{% endfor %}
+    <span class="sap-pill sap-pill--pendente">PENDENTE_CONFIRMACAO</span>
+  </div>
+
+  <ul class="sap-lista">
+    {% for registro in registros %}
+      <li>
+        <article class="card mb-3 cartao-pendente">
+          <div class="card-body sap-linha">
+          <div class="sap-photo">
+            {% if registro.foto %}
+              <img src="{{ registro.foto }}" alt="Foto do objeto {{ registro.descricao }}" class="img-fluid foto-pendente" />
+            {% else %}
+              <svg aria-hidden="true"><use href="#i-foto" /></svg>
+            {% endif %}
+          </div>
+          <div>
+            <h2 class="h6">{{ registro.descricao }}</h2>
+            {% if registro.observacoes %}
+              <p class="mb-1">Descrição: {{ registro.observacoes }}</p>
+            {% endif %}
+            <p class="mb-1">Local: {{ registro.local_nome }}</p>
+            <p class="mb-1">Data: <span class="texto-data">{{ registro.data_encontrado }}</span></p>
+            <a href="{% url 'detalhe_item' registro.id_objeto %}" class="btn btn-link btn-sm p-0">Ver detalhe</a>
+          </div>
+          <div class="text-md-end">
+            <div class="d-flex gap-2 justify-content-md-end acoes-pendente">
+              <form method="post" action="{% url 'confirmar_registro' registro.id_objeto %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary sap-btn" id="botao-confirmar-registro">Confirmar registro</button>
+              </form>
+              <form method="post" action="{% url 'recusar_registro' registro.id_objeto %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger sap-btn sap-btn--perigo" id="botao-recusar-registro">Recusar registro</button>
+              </form>
+            </div>
+          </div>
+          </div>
+        </article>
+      </li>
+    {% empty %}
+      <li><p>Nenhum registro pendente.</p></li>
+    {% endfor %}
+  </ul>
 {% endblock %}

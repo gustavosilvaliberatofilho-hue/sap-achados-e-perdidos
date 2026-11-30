@@ -1,9 +1,18 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}{{ titulo }} · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4">{{ titulo }}</h1>
-    <p>Área interna.</p>
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Início / Área interna</nav>
+      <h1 class="sap-h1">{{ titulo }}</h1>
+      <p class="sap-sub">Área interna.</p>
+    </div>
   </div>
-</div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body">
+      <p>Área interna.</p>
+    </div>
+  </div>
 {% endblock %}

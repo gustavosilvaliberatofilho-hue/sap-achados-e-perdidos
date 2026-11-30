@@ -1,24 +1,72 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Entrar · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm login-card cartao-pagina">
-      <div class="card-body">
-        <h1 class="h4 mb-3">SAP - Achados e Perdidos</h1>
-        <form method="post" novalidate>
+  <section class="sap-login" aria-labelledby="titulo-entrar">
+    <div class="sap-login__marca">
+      <h1 class="sap-wordmark">Achados <small>e Perdidos</small></h1>
+      <p class="sap-login__texto">
+        O objeto que você procura pode estar aqui. Consulte, registre e acompanhe tudo em um só lugar.
+      </p>
+    </div>
+
+    <div class="sap-login__form">
+      <div class="sap-login__caixa">
+        <h1 id="titulo-entrar">Bem-vindo de volta</h1>
+        <p class="sap-sub">Use sua matrícula do IFMA para entrar.</p>
+
+        <form method="post" class="sap-form sap-form--login" novalidate>
           {% csrf_token %}
-          <div class="mb-3">
-            <label for="matricula" class="form-label">Matrícula</label>
-            <input id="matricula" name="matricula" type="text" class="form-control" required>
+          <div class="sap-field">
+            <label class="form-label" for="matricula">Matrícula</label>
+            <input
+              type="text"
+              class="form-control sap-input"
+              id="matricula"
+              name="matricula"
+              maxlength="20"
+              required
+              autocomplete="username"
+              inputmode="numeric"
+              aria-describedby="ajuda-matricula"
+            />
+            <small class="form-text" id="ajuda-matricula">Apenas números, sem pontos ou traços.</small>
           </div>
-          <div class="mb-3">
-            <label for="senha" class="form-label">Senha</label>
-            <input id="senha" name="senha" type="password" class="form-control" required>
+
+          <div class="sap-field">
+            <label class="form-label" for="senha">Senha</label>
+            <div class="sap-senha">
+              <input
+                type="password"
+                class="form-control sap-input"
+                id="senha"
+                name="senha"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="sap-olho" aria-label="Mostrar senha" title="Mostrar senha">
+                <svg aria-hidden="true"><use href="#i-olho" /></svg>
+              </button>
+            </div>
           </div>
-          <button type="submit" class="btn btn-primary w-100">Entrar</button>
+
+          <button type="submit" class="btn btn-primary sap-btn sap-btn--bloco">Entrar</button>
         </form>
       </div>
     </div>
-  </div>
-</div>
+  </section>
+
+  <script>
+    document.querySelectorAll(".sap-senha").forEach((campo) => {
+      const entrada = campo.querySelector("input");
+      const botao = campo.querySelector(".sap-olho");
+      if (!entrada || !botao) return;
+      botao.addEventListener("click", () => {
+        const mostrar = entrada.type === "password";
+        entrada.type = mostrar ? "text" : "password";
+        botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+        botao.querySelector("use").setAttribute("href", mostrar ? "#i-olho-off" : "#i-olho");
+      });
+    });
+  </script>
 {% endblock %}

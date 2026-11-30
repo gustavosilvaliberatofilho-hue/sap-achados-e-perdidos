@@ -1,38 +1,59 @@
 {% extends "autenticacao/base.html" %}
+{% block title %}Editar objeto · Achados e Perdidos{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm cartao-pagina">
-  <div class="card-body">
-    <h1 class="h4 mb-3">Editar objeto</h1>
-    {% if item.caminho_arquivo %}
-      <p><strong>Foto atual</strong></p>
-      <img id="foto-atual" src="{{ item.caminho_arquivo }}" alt="Foto atual do objeto {{ item.descricao }}" class="img-fluid foto-item mb-3">
-    {% endif %}
-    <p id="data-formatada" class="texto-data">Data encontrada: {{ item.data_formatada }}</p>
-    <p id="local-atual">Local encontrado: {{ item.local_nome }}</p>
-    <form method="post" enctype="multipart/form-data" novalidate class="formulario-registro">
-      {% csrf_token %}
-      <div class="mb-3 campo-texto">
-        <label for="descricao" class="form-label">Nome do Objeto</label>
-        <input id="descricao" name="descricao" class="form-control" maxlength="150" aria-describedby="descricao-ajuda" value="{{ item.descricao }}">
-        <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
-      </div>
-      <div class="mb-3 campo-texto">
-        <label for="data_encontrado" class="form-label">Data</label>
-        <input id="data_encontrado" name="data_encontrado" type="date" class="form-control" value="{{ item.data_encontrado }}">
-      </div>
-      <div class="mb-3 campo-texto">
-        <label for="observacoes" class="form-label">Descrição</label>
-        <textarea id="observacoes" name="observacoes" class="form-control" rows="3">{{ item.observacoes }}</textarea>
-      </div>
-      <div class="mb-3 campo-midia">
-        <label for="foto" class="form-label">Nova foto (opcional)</label>
-        <input id="foto" name="foto" type="file" accept="image/*" class="form-control">
-      </div>
-      <div class="form-acoes mt-3">
-        <button type="submit" class="btn btn-primary" id="botao-salvar-alteracoes">Salvar alterações</button>
-        <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary">Voltar</a>
-      </div>
-    </form>
+  <div class="sap-pagehead">
+    <div>
+      <nav class="sap-crumbs" aria-label="Trilha de navegação">Consulta / Detalhe / Editar objeto</nav>
+      <h1 class="sap-h1">Editar objeto</h1>
+      <p class="sap-sub">Altere somente as informações necessárias e salve para registrar a mudança.</p>
+    </div>
   </div>
-</div>
+
+  <div class="card shadow-sm cartao-pagina sap-card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate class="formulario-registro sap-formgrid">
+        {% csrf_token %}
+
+        <div class="sap-upload-card">
+          <span class="sap-label" id="foto-titulo">Foto do objeto</span>
+          <div class="sap-photo sap-photo--atual">
+            {% if item.caminho_arquivo %}
+              <img id="foto-atual" src="{{ item.caminho_arquivo }}" alt="Foto atual do objeto {{ item.descricao }}" class="img-fluid foto-item" />
+            {% else %}
+              <svg aria-hidden="true"><use href="#i-foto" /></svg>
+            {% endif %}
+          </div>
+          <label class="sap-upload sap-upload--compacto" for="foto" aria-labelledby="foto-titulo">
+            <svg aria-hidden="true"><use href="#i-upload" /></svg>
+            <span>Escolher nova foto (opcional)</span>
+            <input id="foto" name="foto" type="file" accept="image/*" class="form-control sap-input" />
+          </label>
+          <p id="data-formatada" class="form-text texto-data">Data encontrada: {{ item.data_formatada }}</p>
+          <p id="local-atual" class="form-text">Local encontrado: {{ item.local_nome }}</p>
+        </div>
+
+        <div class="sap-formgrid__campos">
+          <div class="mb-3 campo-texto sap-field">
+            <label for="descricao" class="form-label">Nome do Objeto</label>
+            <input id="descricao" name="descricao" class="form-control sap-input" maxlength="150" aria-describedby="descricao-ajuda" value="{{ item.descricao }}" />
+            <div id="descricao-ajuda" class="form-text">Até 150 caracteres.</div>
+          </div>
+          <div class="mb-3 campo-texto sap-field">
+            <label for="data_encontrado" class="form-label">Data</label>
+            <input id="data_encontrado" name="data_encontrado" type="date" class="form-control sap-input" value="{{ item.data_encontrado }}" />
+          </div>
+          <div class="mb-3 campo-texto sap-field">
+            <label for="observacoes" class="form-label">Descrição</label>
+            <textarea id="observacoes" name="observacoes" class="form-control sap-textarea" rows="3">{{ item.observacoes }}</textarea>
+          </div>
+        </div>
+
+        <div class="form-acoes mt-3 sap-actions">
+          <button type="submit" class="btn btn-primary sap-btn" id="botao-salvar-alteracoes">Salvar alterações</button>
+          <a href="{% url 'detalhe_item' item.id_objeto %}" class="btn btn-outline-secondary sap-btn sap-btn--sec sap-voltar">Voltar</a>
+        </div>
+      </form>
+    </div>
+  </div>
 {% endblock %}
