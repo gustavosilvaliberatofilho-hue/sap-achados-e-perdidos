@@ -84,6 +84,15 @@ def step_campos_e_botao_visiveis(context, campo1, campo2, botao):
     assert context.page.get_by_role("button", name=botao, exact=True).is_visible()
 
 
+@then("os campos de acesso usam teclado de texto no celular")
+def step_campos_acesso_teclado_texto(context):
+    # RN01, RN18 - ver docs/01-escopo-e-regras.md
+    assert context.page.locator("#matricula").get_attribute("type") == "text"
+    assert context.page.locator("#senha").get_attribute("type") == "password"
+    assert context.page.locator("#matricula").get_attribute("inputmode") == "text"
+    assert context.page.locator("#senha").get_attribute("inputmode") == "text"
+
+
 @then("a barra de navegação superior mostra o nome do sistema e o perfil ativo")
 def step_barra_navegacao(context):
     # RN02, RN18 - ver docs/01-escopo-e-regras.md

@@ -16,6 +16,7 @@ Funcionalidade: Interface responsiva para celular e computador
     Então a folha de estilos responsiva é aplicada
     E o conteúdo da tela não tem rolagem horizontal
     E os campos "Matrícula" e "Senha" e o botão "Entrar" estão visíveis
+    E os campos de acesso usam teclado de texto no celular
 
   Cenário: Consulta em celular preserva regras de perfil (RN02, RN03, RN18)
     Dado que a janela do navegador tem largura "390" e altura "844"

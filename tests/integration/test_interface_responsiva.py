@@ -19,6 +19,33 @@ def test_tela_de_entrada_carrega_estilos_e_mantem_campos(client):
 
 
 @pytest.mark.django_db
+def test_tela_de_entrada_usa_teclado_de_texto(client):
+    # RN01, RN18 - ver docs/01-escopo-e-regras.md
+    conteudo = client.get(reverse("login")).content.decode()
+    assert 'type="text"' in conteudo
+    assert 'type="password"' in conteudo
+    assert 'type="number"' not in conteudo
+    assert conteudo.count('inputmode="text"') == 2
+    assert 'inputmode="numeric"' not in conteudo
+    assert "Apenas números" not in conteudo
+    assert "Letras, números e símbolos são aceitos." in conteudo
+
+
+@pytest.mark.django_db
+def test_formulario_devolucao_usa_teclado_de_texto_para_matricula(
+    client, usuario_admin, objeto_devolucao
+):
+    # RN11, RN18 - ver docs/01-escopo-e-regras.md
+    client.force_login(usuario_admin)
+    conteudo = client.get(
+        reverse("formulario_devolucao", args=[objeto_devolucao.id_objeto])
+    ).content.decode()
+    assert 'id="matricula"' in conteudo
+    assert 'inputmode="text"' in conteudo
+    assert 'inputmode="numeric"' not in conteudo
+
+
+@pytest.mark.django_db
 def test_folha_de_estilos_e_carregada_em_todas_as_telas_protegidas(
     client, usuario_admin, objeto_devolucao
 ):

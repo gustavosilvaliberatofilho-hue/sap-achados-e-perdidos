@@ -40,7 +40,7 @@
             {% csrf_token %}
             <div class="mb-3 sap-field">
               <label for="matricula" class="form-label">Matrícula da pessoa responsável pela retirada</label>
-              <input type="text" class="form-control sap-input" id="matricula" name="matricula" value="{{ matricula }}" inputmode="numeric" />
+              <input type="text" class="form-control sap-input" id="matricula" name="matricula" value="{{ matricula }}" inputmode="text" />
             </div>
             <div class="form-acoes mt-3 sap-actions">
               <button type="submit" class="btn btn-primary sap-btn">Registrar devolução</button>

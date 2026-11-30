@@ -21,6 +21,29 @@ def test_login_admin_redireciona_para_inicio(client, usuario_admin):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    "matricula, senha, email",
+    [
+        ("ALU@2026-IFMA!", "Senha@123!", "misturado1@ifma.edu.br"),
+        ("aluno.2026", "S@nha#2026", "misturado2@ifma.edu.br"),
+        ("2026-ALU/01", "SeNh@+123", "misturado3@ifma.edu.br"),
+    ],
+)
+def test_login_aceita_letras_numeros_e_simbolos(client, perfis, matricula, senha, email):
+    # RN01, RN18 - ver docs/01-escopo-e-regras.md
+    Usuario.objects.create_user(
+        matricula=matricula,
+        email=email,
+        nome="Usuário Teste",
+        senha=senha,
+        perfil=perfis["COMUNIDADE"],
+    )
+    resp = client.post(reverse("login"), {"matricula": matricula, "senha": senha})
+    assert resp.status_code == 302
+    assert resp.url == reverse("inicio")
+
+
+@pytest.mark.django_db
 def test_login_credenciais_invalidas(client, db):
     # RN01 - ver docs/01-escopo-e-regras.md
     resp = client.post(reverse("login"), {"matricula": "0000000", "senha": "Senha@123"})

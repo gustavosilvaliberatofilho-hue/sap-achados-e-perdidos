@@ -15,6 +15,12 @@ Funcionalidade: Entrar no sistema
     Então ele entra no sistema
     E vê que o seu perfil é "ADMIN_SADI"
 
+  Cenário: Login com letras, números e símbolos na matrícula e na senha (RN01, RN18)
+    Dado que existe um usuário ativo com matrícula "ALU@2026-IFMA!", senha "Senha@123!" e perfil "COMUNIDADE"
+    Quando ele informa a matrícula e a senha corretas
+    Então ele entra no sistema
+    E vê que o seu perfil é "COMUNIDADE"
+
   Cenário: Login com dados incorretos (RN01)
     Dado que não existe um usuário cadastrado com a matrícula "0000000"
     Quando alguém tenta entrar com a matrícula "0000000" e a senha "Senha@123"

@@ -24,13 +24,12 @@
               class="form-control sap-input"
               id="matricula"
               name="matricula"
-              maxlength="20"
               required
               autocomplete="username"
-              inputmode="numeric"
+              inputmode="text"
               aria-describedby="ajuda-matricula"
             />
-            <small class="form-text" id="ajuda-matricula">Apenas números, sem pontos ou traços.</small>
+            <small class="form-text" id="ajuda-matricula">Letras, números e símbolos são aceitos.</small>
           </div>
 
           <div class="sap-field">
@@ -43,6 +42,7 @@
                 name="senha"
                 required
                 autocomplete="current-password"
+                inputmode="text"
               />
               <button type="button" class="sap-olho" aria-label="Mostrar senha" title="Mostrar senha">
                 <svg aria-hidden="true"><use href="#i-olho" /></svg>
