@@ -54,6 +54,21 @@ USUARIOS_SEED = [
         "perfil": "COMUNIDADE",
         "ativo": True,
     },
+    *(
+        {
+            "chave": f"aluno{numero}",
+            "matricula": f"Aluno{numero}",
+            "matricula_env": (f"SEED_MATRICULA_ALUNO{numero}",),
+            "email": f"aluno{numero}@ifma.edu.br",
+            "email_env": (f"SEED_EMAIL_ALUNO{numero}",),
+            "nome": f"Aluno{numero}",
+            "senha": "1234",
+            "senha_env": (f"SEED_SENHA_ALUNO{numero}",),
+            "perfil": "COMUNIDADE",
+            "ativo": True,
+        }
+        for numero in (23, 3, 4)
+    ),
 ]
 
 LOCAIS_SEED = [

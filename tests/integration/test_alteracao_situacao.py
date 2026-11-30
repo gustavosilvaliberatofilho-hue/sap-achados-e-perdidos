@@ -400,6 +400,32 @@ def test_seed_usa_senhas_hasheadas_e_perfis_validos():
 
 
 @pytest.mark.django_db
+def test_seed_cria_contas_alunos_de_demonstracao_sem_duplicar():
+    # RN01, RN02, RN17 - contas de exemplo ativas, com senha hasheada e perfil da comunidade
+    call_command("seed", verbosity=0)
+
+    matriculas = ("Aluno23", "Aluno3", "Aluno4")
+    usuarios = {usuario.matricula: usuario for usuario in Usuario.objects.filter(matricula__in=matriculas)}
+    assert set(usuarios) == set(matriculas)
+    for matricula in matriculas:
+        usuario = usuarios[matricula]
+        assert usuario.check_password("1234")
+        assert usuario.password != "1234"
+        assert usuario.email == f"{matricula.lower()}@ifma.edu.br"
+        assert usuario.nome == matricula
+        assert usuario.perfil.nome == "COMUNIDADE"
+        assert usuario.ativo
+
+    hashes = {matricula: usuarios[matricula].password for matricula in matriculas}
+    call_command("seed", verbosity=0)
+
+    assert Usuario.objects.filter(matricula__in=matriculas).count() == len(matriculas)
+    for matricula in matriculas:
+        usuario = Usuario.objects.get(matricula=matricula)
+        assert usuario.password == hashes[matricula]
+
+
+@pytest.mark.django_db
 def test_seed_aceita_credenciais_por_variaveis_de_ambiente_sem_rehash(monkeypatch):
     # RN01 - variáveis de ambiente substituem os exemplos sem rehash a cada execução
     monkeypatch.setenv("SEED_SENHA_COMUNIDADE", "SenhaConfigurada@456")
